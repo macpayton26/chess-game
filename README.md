@@ -20,18 +20,18 @@ Your implementation for this exercise is expected to meet the following criteria
 
 ### Long Algebraic Notation
 Most moves are specified as follows:
-  - <piece><starting space><move type><ending space><promotion>
-  - <piece> is one of the following (note that piece is omitted for pawns)
+  - (piece)(starting space)(move type)(ending space)(promotion)
+  - (piece) is one of the following (note that piece is omitted for pawns)
     - K: King
     - Q: Queen
     - R: Rook
     - B: Bishop
     - N: Knight
-  - <starting space> and <ending space> are both two character strings; the first character is a letter referring to the column (file), and the second character is a number referring to the row (rank). From the white player's perspective, files begin with 'a' at the left side of the board. From the white player's perspective, ranks begin with 1 at their back row (i.e., a1 is white's kingside rook at the beginning of the game).
-  - <move type> is:
+  - (starting space) and (ending space) are both two character strings; the first character is a letter referring to the column (file), and the second character is a number referring to the row (rank). From the white player's perspective, files begin with 'a' at the left side of the board. From the white player's perspective, ranks begin with 1 at their back row (i.e., a1 is white's kingside rook at the beginning of the game).
+  - (move type) is:
     - '-' if the piece is moving without capturing.
     - 'x' if the piece is capturing another piece.
-  - <promotion>: if the move is a pawn moving to the opposite side of the board, and thus getting promoted, the move is followed with a character indicating the piece the pawn is being promoted to (if no promotion is taking place, then the promotion character is omitted). For example, white's leftmost pawn becoming a queen could be denoted as `a7-a8Q`.
+  - (promotion): if the move is a pawn moving to the opposite side of the board, and thus getting promoted, the move is followed with a character indicating the piece the pawn is being promoted to (if no promotion is taking place, then the promotion character is omitted). For example, white's leftmost pawn becoming a queen could be denoted as `a7-a8Q`.
 
 The exception is for castling. A kingside castle is denoted by `0-0`, and a queenside castle is denoted by `0-0-0`.
 
