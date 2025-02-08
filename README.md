@@ -7,7 +7,7 @@ Your task for this homework is to implement a command-line Chess game.
 Exercise 1 is simply to implement the standard rules of chess.
 
 Your implementation for this exercise is expected to meet the following criteria:
-- It is capable of printing an ASCII representation of the current state of the game to the console (like [this](./figs/exampleBoard.png))
+- It is capable of printing an representation of the current state of the game to the console (like [this](./figs/exampleBoard.png)) Note that Unicode does provide chess piece characters, which you are welcome to use!
 - It supports all standard moves, including:
   - Castling
   - En passant
@@ -20,7 +20,7 @@ Your implementation for this exercise is expected to meet the following criteria
 
 ### Long Algebraic Notation
 Most moves are specified as follows:
-  - (piece)(starting space)(move type)(ending space)(promotion)
+  - (piece)(starting space)(move type)(ending space)(additional)
   - (piece) is one of the following (note that piece is omitted for pawns)
     - K: King
     - Q: Queen
@@ -31,8 +31,12 @@ Most moves are specified as follows:
   - (move type) is:
     - '-' if the piece is moving without capturing.
     - 'x' if the piece is capturing another piece.
-  - (promotion): if the move is a pawn moving to the opposite side of the board, and thus getting promoted, the move is followed with a character indicating the piece the pawn is being promoted to (if no promotion is taking place, then the promotion character is omitted). For example, white's leftmost pawn becoming a queen could be denoted as `a7-a8Q`.
-
+  - (additional): if the move is a pawn moving to the opposite side of the board, and thus getting promoted, the move is followed with a character indicating the piece the pawn is being promoted. For example, white's leftmost pawn becoming a queen could be denoted as `a7-a8Q`. If the move is a pawn capturing a piece via en passant, then the move should be followed by `e.p.`.
+  - Example moves:
+    - `g3-e3` (Black moves pawn from `g3` to `e3`).
+    - `Bh3xf5` (Move bishop from `h3` to `f5`, capturing a piece on `f5`)
+    - `e3xf4e.p.` (White moves a pawn from `e3` to `f4`, capturing the pawn on `e4` via en passant).
+    - `Ra1-h1` (Move a rook across the board, from `a1` to `h1`).
 The exception is for castling. A kingside castle is denoted by `0-0`, and a queenside castle is denoted by `0-0-0`.
 
 Note that for *en passant*, the destination space is where the pawn is moving, not the space where the captured enemy pawn is.
@@ -44,7 +48,7 @@ Note that for *en passant*, the destination space is where the pawn is moving, n
 For exercise 2, you are expected to implement new variants of existing pieces. When starting the application, it should prompt the user 
 
 ### Probabilistic Pawn (Replaces the Pawn)
-- Denoted as `#` in both algebraic notation and in the ASCII representation.
+- Denoted as `#` in both algebraic notation and in the console representation.
 - It has the same movement range as a pawn, and may also perform en passant.
 - After its move, it may spontaneously change into another piece based on the following rules:
   - 85% chance of no change (remains a probabilistic pawn)
@@ -55,13 +59,13 @@ For exercise 2, you are expected to implement new variants of existing pieces. W
   - 2% chance of changing into a queen
 
 ### Creeper (Replaces the King)
-- Denoted as `C` in both algebraic notation and in the ASCII representation.
+- Denoted as `C` in both algebraic notation and in the console representation.
 - It has the same movement range as a king.
 - When capturing another piece, it "explodes," wiping out all enemy pieces within the 3x3 area around the destination square, and then transforms into a regular king.
 - An enemy king is in check if the Creeper can capture it on its next move, either by direct capture or by capturing another piece and exploding.
 
 ### Super Bishop (Replaces the Bishop)
-- Denoted as `S` in both algebraic notation and in the ASCII representation.
+- Denoted as `S` in both algebraic notation and in the console representation.
 - It may move diagonally, like a bishop. Alternatively, it may move one space to the left or right, in order to switch the space color that it is on.
 
 ## Your Submission
