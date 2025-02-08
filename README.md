@@ -7,7 +7,7 @@ Your task for this homework is to implement a command-line Chess game.
 Exercise 1 is simply to implement the standard rules of chess.
 
 Your implementation for this exercise is expected to meet the following criteria:
-- It is capable of printing an ASCII representation of the current state of the game to the console (see test cases for the specific format I want).
+- It is capable of printing an ASCII representation of the current state of the game to the console (like [this](./figs/exampleBoard.png))
 - It supports all standard moves, including:
   - Castling
   - En passant
@@ -37,17 +37,7 @@ The exception is for castling. A kingside castle is denoted by `0-0`, and a quee
 
 Note that for *en passant*, the destination space is where the pawn is moving, not the space where the captured enemy pawn is.
 
-Your implementation for this exercise is expected to meet the following criteria:
-- It is capable of printing an ASCII representation of the current state of the game to the console. An example could look like [this](./figs/exampleBoard.png).
-- It supports all standard moves, including:
-  - Castling
-  - En passant
-  - Pawn Promotion
-- If a player is in check, it should not allow the player to make illegal moves (i.e., the player in check may only move to get themselves out of check.)
-- It checks whether a given move is valid, and if it not, it alerts the user and prompts them for another move.
-- It automatically ends the game when one player is in checkmate.
-
-**YOU ARE NOT EXPECTED TO IMPLEMENT AN AGENT TO PLAY CHESS. YOUR GAME IS EXPECTED TO SIMPLY ALTERNATE BETWEEN WHITE AND BLACK MOVES.**
+**YOU ARE NOT EXPECTED TO IMPLEMENT AN AGENT TO PLAY CHESS. AGAIN, YOU ARE NOT EXPECTED TO IMPLEMENT AN AGENT TO PLAY CHESS.YOUR GAME IS EXPECTED TO SIMPLY ALTERNATE BETWEEN ACCEPTING WHITE AND BLACK MOVES.**
 
 ## Exercise 2 -- Chess++
 
