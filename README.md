@@ -1,6 +1,6 @@
 # Homework 2
 
-Your task for this homework is to implement a command-line Chess game.
+Your task for this homework is to implement a command-line Chess game, using the OOP principles we have covered so far.
 
 ## Exercise 1 -- Standard Chess
 
@@ -76,4 +76,21 @@ Your submission is expected to comprise the following components:
 3. A link to a unlisted YouTube video showing you (and, if you want, a friend) playing the game.
 
 At a minimum, I expect to see the following:
-1. Classes that represent moves, , with appropriate inheritance strucutre.
+1. Design that follows the three pillars of OOP:
+  - Encapsulation
+    - Clearly defined classes that represent the entities in the game (pieces, the board itself, moves, etc.)
+    - Appropriate use of access modifiers to limit the accessibility of methods and fields to only those entities that need them.
+    - Use of (case) classes, (case) objects, and traits.
+  - Inheritance
+    - Appropriate type hierarchies that represent the relationships between entities in your design.
+  - Polymorphism
+    - Use of traits and abstract classes that define common behaviors of subtypes.
+    - If appropriate, use of parametric polymorphism (i.e., generics).
+2. Implementation that follow Scala best practices:
+  - Preference of `vals` to `vars` (you won't automatically be penalized for using `vars`, but you should use them incredibly rarely and, at every usage of a `var`, you should explain in comments why you couldn't use immutable data).
+  - Instance-specific methods in classes, and class-specific methods in companion objects.
+  - Judicious usage of extension methods and contextual abstractions (these are very useful tools, but don't go crazy, I don't want to see you extending every type with a ton of methods or having every method take `using` parameters).
+
+## The Help That is Available to You
+
+The scope of this homework is quite a bit larger than homework 1. Therefore, I recommend that you start immediately, and take advantage of the professor and TA's office hours. We are always happy to take a look at what you have so far and counsel you on how to proceed.
