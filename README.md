@@ -88,7 +88,7 @@ At a minimum, I expect to see the following:
     - If appropriate, use of parametric polymorphism (i.e., generics).
 2. Implementation that follow Scala best practices:
   - Preference of `vals` to `vars` (you won't automatically be penalized for using `vars`, but you should use them incredibly rarely and, at every usage of a `var`, you should explain in comments why you couldn't use immutable data).
-  - Instance-specific methods in classes, and class-specific methods in companion objects.
+  - Instance-specific methods in classes, and class-specific methods in companion objects (this includes using factory methods in the companion object rather than defining multiple constructors in your class).
   - Judicious usage of extension methods and contextual abstractions (these are very useful tools, but don't go crazy, I don't want to see you extending every type with a ton of methods or having every method take `using` parameters).
 
 ## The Help That is Available to You
