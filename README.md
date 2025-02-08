@@ -7,7 +7,7 @@ Your task for this homework is to implement a command-line Chess game, using the
 Exercise 1 is simply to implement the standard rules of chess.
 
 Your implementation for this exercise is expected to meet the following criteria:
-- It is capable of printing an representation of the current state of the game to the console (like [this](./figs/exampleBoard.png)) Note that Unicode does provide chess piece characters, which you are welcome to use!
+- It is capable of printing an representation of the current state of the game to the console (like [this](./figs/exampleBoard.png)). Note that Unicode does provide chess piece characters, which you are welcome to use!
 - It supports all standard moves, including:
   - Castling
   - En passant
@@ -45,7 +45,7 @@ Note that for *en passant*, the destination space is where the pawn is moving, n
 
 ## Exercise 2 -- Chess++
 
-For exercise 2, you are expected to implement new variants of existing pieces. When starting the application, it should prompt the user 
+For exercise 2, you are expected to implement new variants of existing pieces. When starting the application, it should prompt the user whether to use classic chess rules or this new variant, with the following replacement pieces:
 
 ### Probabilistic Pawn (Replaces the Pawn)
 - Denoted as `#` in both algebraic notation and in the console representation.
