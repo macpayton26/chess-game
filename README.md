@@ -48,7 +48,7 @@ Note that for *en passant*, the destination space is where the pawn is moving, n
 For exercise 2, you are expected to implement new variants of existing pieces. When starting the application, it should prompt the user whether to use classic chess rules or this new variant, with the following replacement pieces:
 
 ### Probabilistic Pawn (Replaces the Pawn)
-- Denoted as `#` in both algebraic notation and in the console representation.
+- Denoted as `#` in algebraic notation.
 - It has the same movement range as a pawn, and may also perform en passant.
 - After its move, it may spontaneously change into another piece based on the following rules:
   - 85% chance of no change (remains a probabilistic pawn)
@@ -59,13 +59,13 @@ For exercise 2, you are expected to implement new variants of existing pieces. W
   - 2% chance of changing into a queen
 
 ### Creeper (Replaces the King)
-- Denoted as `C` in both algebraic notation and in the console representation.
+- Denoted as `C` in algebraic notation.
 - It has the same movement range as a king.
 - When capturing another piece, it "explodes," wiping out all enemy pieces within the 3x3 area around the destination square, and then transforms into a regular king.
 - An enemy king is in check if the Creeper can capture it on its next move, either by direct capture or by capturing another piece and exploding.
 
 ### Super Bishop (Replaces the Bishop)
-- Denoted as `S` in both algebraic notation and in the console representation.
+- Denoted as `S` in algebraic notation.
 - It may move diagonally, like a bishop. Alternatively, it may move one space to the left or right, in order to switch the space color that it is on.
 
 ## Your Submission
