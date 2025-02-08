@@ -1,0 +1,96 @@
+# Homework 2
+
+Your task for this homework is to implement a command-line Chess game, using the OOP principles we have covered so far.
+
+## Exercise 1 -- Standard Chess
+
+Exercise 1 is simply to implement the standard rules of chess.
+
+Your implementation for this exercise is expected to meet the following criteria:
+- It is capable of printing an representation of the current state of the game to the console (like [this](./figs/exampleBoard.png)). Note that Unicode does provide chess piece characters, which you are welcome to use!
+- It supports all standard moves, including:
+  - Castling
+  - En passant
+  - Pawn Promotion
+- If a player is in check, it should not allow the player to make illegal moves (i.e., the player in check may only move to get themselves out of check.)
+- It checks whether a given move is valid, and if it not, it alerts the user and prompts them for another move.
+- It automatically ends the game when one player is in checkmate.
+- It allows either player to resign by entering `resign` during their turn.
+- It accepts moves in [long algebraic notation](https://en.wikipedia.org/wiki/Algebraic_notation_(chess)#Long_algebraic_notation).
+
+### Long Algebraic Notation
+Most moves are specified as follows:
+  - (piece)(starting space)(move type)(ending space)(additional)
+  - (piece) is one of the following (note that piece is omitted for pawns)
+    - K: King
+    - Q: Queen
+    - R: Rook
+    - B: Bishop
+    - N: Knight
+  - (starting space) and (ending space) are both two character strings; the first character is a letter referring to the column (file), and the second character is a number referring to the row (rank). From the white player's perspective, files begin with 'a' at the left side of the board. From the white player's perspective, ranks begin with 1 at their back row (i.e., a1 is white's kingside rook at the beginning of the game).
+  - (move type) is:
+    - '-' if the piece is moving without capturing.
+    - 'x' if the piece is capturing another piece.
+  - (additional): if the move is a pawn moving to the opposite side of the board, and thus getting promoted, the move is followed with a character indicating the piece the pawn is being promoted. For example, white's leftmost pawn becoming a queen could be denoted as `a7-a8Q`. If the move is a pawn capturing a piece via en passant, then the move should be followed by `e.p.`.
+  - Example moves:
+    - `g3-e3` (Black moves pawn from `g3` to `e3`).
+    - `Bh3xf5` (Move bishop from `h3` to `f5`, capturing a piece on `f5`)
+    - `e3xf4e.p.` (White moves a pawn from `e3` to `f4`, capturing the pawn on `e4` via en passant).
+    - `Ra1-h1` (Move a rook across the board, from `a1` to `h1`).
+The exception is for castling. A kingside castle is denoted by `0-0`, and a queenside castle is denoted by `0-0-0`.
+
+Note that for *en passant*, the destination space is where the pawn is moving, not the space where the captured enemy pawn is.
+
+**YOU ARE NOT EXPECTED TO IMPLEMENT AN AGENT TO PLAY CHESS. AGAIN, YOU ARE NOT EXPECTED TO IMPLEMENT AN AGENT TO PLAY CHESS.YOUR GAME IS EXPECTED TO SIMPLY ALTERNATE BETWEEN ACCEPTING WHITE AND BLACK MOVES.**
+
+## Exercise 2 -- Chess++
+
+For exercise 2, you are expected to implement new variants of existing pieces. When starting the application, it should prompt the user whether to use classic chess rules or this new variant, with the following replacement pieces:
+
+### Probabilistic Pawn (Replaces the Pawn)
+- Denoted as `#` in algebraic notation.
+- It has the same movement range as a pawn, and may also perform en passant.
+- After its move, it may spontaneously change into another piece based on the following rules:
+  - 85% chance of no change (remains a probabilistic pawn)
+  - 5% chance of changing into a regular pawn
+  - 3% chance of changing into a knight
+  - 3% chance of changing into a bishop
+  - 2% chance of changing into a rook
+  - 2% chance of changing into a queen
+
+### Creeper (Replaces the King)
+- Denoted as `C` in algebraic notation.
+- It has the same movement range as a king.
+- When capturing another piece, it "explodes," wiping out all enemy pieces within the 3x3 area around the destination square, and then transforms into a regular king.
+- An enemy king is in check if the Creeper can capture it on its next move, either by direct capture or by capturing another piece and exploding.
+
+### Super Bishop (Replaces the Bishop)
+- Denoted as `S` in algebraic notation.
+- It may move diagonally, like a bishop. Alternatively, it may move one space to the left or right, in order to switch the space color that it is on.
+
+## Your Submission
+
+Your submission is expected to comprise the following components:
+1. Working, well-structured and well-documented code that implements the game as described above.
+2. A comprehensive test suite using the [mUnit](https://scalameta.org/munit/) framework that demonstrates that you have met the requirements.
+3. A link to a unlisted YouTube video showing you (and, if you want, a friend) playing the game.
+
+At a minimum, I expect to see the following:
+1. Design that follows the three pillars of OOP:
+  - Encapsulation
+    - Clearly defined classes that represent the entities in the game (pieces, the board itself, moves, etc.)
+    - Appropriate use of access modifiers to limit the accessibility of methods and fields to only those entities that need them.
+    - Use of (case) classes, (case) objects, and traits.
+  - Inheritance
+    - Appropriate type hierarchies that represent the relationships between entities in your design.
+  - Polymorphism
+    - Use of traits and abstract classes that define common behaviors of subtypes.
+    - If appropriate, use of parametric polymorphism (i.e., generics).
+2. Implementation that follow Scala best practices:
+  - Preference of `vals` to `vars` (you won't automatically be penalized for using `vars`, but you should use them incredibly rarely and, at every usage of a `var`, you should explain in comments why you couldn't use immutable data).
+  - Instance-specific methods in classes, and class-specific methods in companion objects (this includes using factory methods in the companion object rather than defining multiple constructors in your class).
+  - Judicious usage of extension methods and contextual abstractions (these are very useful tools, but don't go crazy, I don't want to see you extending every type with a ton of methods or having every method take `using` parameters).
+
+## The Help That is Available to You
+
+The scope of this homework is quite a bit larger than homework 1. Therefore, I recommend that you start immediately, and take advantage of the professor and TA's office hours. We are always happy to take a look at what you have so far and counsel you on how to proceed.
