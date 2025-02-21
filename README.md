@@ -13,10 +13,13 @@ Your implementation for this exercise is expected to meet the following criteria
   - En passant
   - Pawn Promotion
 - If a player is in check, it should not allow the player to make illegal moves (i.e., the player in check may only move to get themselves out of check.)
+- The game automatically ends if the player is in checkmate.
 - It checks whether a given move is valid, and if it not, it alerts the user and prompts them for another move.
 - It automatically ends the game when one player is in checkmate.
 - It allows either player to resign by entering `resign` during their turn.
 - It accepts moves in [long algebraic notation](https://en.wikipedia.org/wiki/Algebraic_notation_(chess)#Long_algebraic_notation).
+
+You **do not** have to detect stalemates (i.e., games can go on infinitely).
 
 ### Long Algebraic Notation
 Most moves are specified as follows:
@@ -41,7 +44,7 @@ The exception is for castling. A kingside castle is denoted by `0-0`, and a quee
 
 Note that for *en passant*, the destination space is where the pawn is moving, not the space where the captured enemy pawn is.
 
-**YOU ARE NOT EXPECTED TO IMPLEMENT AN AGENT TO PLAY CHESS. AGAIN, YOU ARE NOT EXPECTED TO IMPLEMENT AN AGENT TO PLAY CHESS.YOUR GAME IS EXPECTED TO SIMPLY ALTERNATE BETWEEN ACCEPTING WHITE AND BLACK MOVES.**
+**YOU ARE NOT EXPECTED TO IMPLEMENT AN AGENT TO PLAY CHESS. AGAIN, YOU ARE NOT EXPECTED TO IMPLEMENT AN AGENT TO PLAY CHESS. YOUR GAME IS EXPECTED TO SIMPLY ALTERNATE BETWEEN ACCEPTING WHITE AND BLACK MOVES.**
 
 ## Exercise 2 -- Chess++
 
@@ -50,7 +53,7 @@ For exercise 2, you are expected to implement new variants of existing pieces. W
 ### Probabilistic Pawn (Replaces the Pawn)
 - Denoted as `#` in algebraic notation.
 - It has the same movement range as a pawn, and may also perform en passant.
-- After its move, it may spontaneously change into another piece based on the following rules:
+- After its move (including a capture), it may spontaneously change into another piece based on the following rules:
   - 85% chance of no change (remains a probabilistic pawn)
   - 5% chance of changing into a regular pawn
   - 3% chance of changing into a knight
@@ -61,12 +64,14 @@ For exercise 2, you are expected to implement new variants of existing pieces. W
 ### Creeper (Replaces the King)
 - Denoted as `C` in algebraic notation.
 - It has the same movement range as a king.
-- When capturing another piece, it "explodes," wiping out all enemy pieces within the 3x3 area around the destination square, and then transforms into a regular king.
+- After its first capture, it "explodes," wiping out all enemy pieces within the 3x3 area around the destination square, and then transforms into a regular king.
 - An enemy king is in check if the Creeper can capture it on its next move, either by direct capture or by capturing another piece and exploding.
+- The Creeper has the same rules for being in check as the standard king.
 
 ### Super Bishop (Replaces the Bishop)
 - Denoted as `S` in algebraic notation.
 - It may move diagonally, like a bishop. Alternatively, it may move one space to the left or right, in order to switch the space color that it is on.
+- The lateral move may also capture a piece.
 
 ## Your Submission
 
@@ -87,10 +92,18 @@ At a minimum, I expect to see the following:
     - Use of traits and abstract classes that define common behaviors of subtypes.
     - If appropriate, use of parametric polymorphism (i.e., generics).
 2. Implementation that follow Scala best practices:
-  - Preference of `vals` to `vars` (you won't automatically be penalized for using `vars`, but you should use them incredibly rarely and, at every usage of a `var`, you should explain in comments why you couldn't use immutable data).
+  - Preference of `vals` to `vars` (you won't automatically be penalized for using `vars`, but you should use them incredibly rarely and, at every usage of a `var`, you **must** explain in comments why you couldn't use immutable data. **THIS INCLUDES THE VARS IN THE STARTER CODE.** You are expected to think critically about how you can refactor the code to eliminate the use of `vars`).
   - Instance-specific methods in classes, and class-specific methods in companion objects (this includes using factory methods in the companion object rather than defining multiple constructors in your class).
   - Judicious usage of extension methods and contextual abstractions (these are very useful tools, but don't go crazy, I don't want to see you extending every type with a ton of methods or having every method take `using` parameters).
 
+## Utilizing Code I Provide
+
+On Blackboard, I have uploaded a starter `src` folder that you are free to use in your implementation.
+
+While I have included lots of test case descriptions already, I encourage you to write more! It is good practice to (1) define the public interfaces, (2) write the test case to clarify exactly how you expect your code to work, and only then (3) filling in the methods to make your code pass your test cases.
+
+**IMPORTANT**: Each .scala file in the starter code contains a usage notice at the top. While *you will not be penalized at all for using the starter code*, if you do end up using this code in any way, *even if you signficantly modify it*, you **must not** remove this notice from the top of the file. This is akin to how most open-source licenses allow you to use, modify, and rerelease code, but only under the same or similar license.
+
 ## The Help That is Available to You
 
-The scope of this homework is quite a bit larger than homework 1. Therefore, I recommend that you start immediately, and take advantage of the professor and TA's office hours. We are always happy to take a look at what you have so far and counsel you on how to proceed.
+The scope of this homework is quite a bit larger than Homework 1. Therefore, I recommend that you start immediately, and take advantage of the professor and TA's office hours. We are always happy to take a look at what you have so far and counsel you on how to proceed.
