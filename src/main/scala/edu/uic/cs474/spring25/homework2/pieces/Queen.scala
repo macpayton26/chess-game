@@ -19,8 +19,8 @@ final class Queen private (color: Color) extends Piece(color):
   override def symbol: String = color match
     /* Note that these may need to be inverted if you are using a dark
      * background terminal. */
-    case White => "♕"
-    case Black => "♛"
+    case White => "Q" //"♕"
+    case Black => "Q" //"♛"
   override def isValidMove(move: Move, board: Board): Boolean = ???
 end Queen
 

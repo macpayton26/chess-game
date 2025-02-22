@@ -12,9 +12,13 @@
   */
 package edu.uic.cs474.spring25.homework2
 
+import edu.uic.cs474.spring25.homework2.board.Board
+
 @main
 def main(args: String*) =
-  println(
+  val board = Board(isVariant = false)
+  println(board.show)
+/*   println(
     "Welcome to Chess!\nSelect game mode: 'classic' for standard chess or 'variant' for Chess++ variant:"
   )
   val mode = scala.io.StdIn.readLine().trim.toLowerCase
@@ -22,4 +26,5 @@ def main(args: String*) =
     case "variant" => new VariantGame
     case _         => new ClassicGame
   game.start()
+ */
 end main

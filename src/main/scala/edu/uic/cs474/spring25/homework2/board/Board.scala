@@ -15,7 +15,8 @@ package board
 
 import exceptions.ChessException
 import util.Show
-import pieces.Piece
+import pieces.*
+import GridManager.*
 import edu.uic.cs474.spring25.homework2.exceptions.InvalidPositionError
 
 // the Board class represents the game state (an 8x8 grid) and implements move execution and rendering
@@ -59,12 +60,64 @@ object Board:
     // Initialize the grid to a starting position.
     val startingGrid: GridManager.Grid =
       if isVariant then ???
-      else ???
+
+      else
+        val pieces = List(
+          (Pawn, (color: Color) => Pawn(color)),
+          (Rook, (color: Color) => Rook(color)),
+          (Knight, (color: Color) => Knight(color)),
+          (Bishop, (color: Color) => Bishop(color)),
+          (Queen, (color: Color) => Queen(color)),
+          (King, (color: Color) => King(color))
+        )
+        val colors = List(White, Black)
+
+        colors.foldLeft(GridManager.Grid()) { (grid, color) =>
+          pieces.foldLeft(grid) { (currentGrid, pieceTuple) =>
+            val (pieceCompanion, createPiece) = pieceTuple
+            pieceCompanion.getStartingPositions(color) match
+              case positions: Seq[Position] =>
+                positions.foldLeft(currentGrid) { (g, position) =>
+                    g.withPieceAt(createPiece(color), position)
+                }
+              case position: Position =>
+                currentGrid.withPieceAt(createPiece(color), position)
+          }
+        }
+
+/*         val classicGridUpdated = 
+          for (color <- colors)
+            for (piece <- pieceConstructors)
+              piece.getStartingPositions(color) match
+                case positions: Seq[Position] =>
+                  for (positions <- piece.getStartingPositions(color))
+                    classicGrid.withPieceAt(piece, position)
+                case position: Position =>
+                  classicGrid.withPieceAt(piece, piece.getStartingPositions(color))
+ */              
+        //classicGrid()
     new Board(startingGrid)
   end apply
 
   /* Provides Board rendering (feel free to put the actual board printing logic
    * in a Show[Grid]) */
   given Show[Board]:
-    def _show(b: Board): String = ???
+    def _show(b: Board): String = 
+      val grid = b.grid
+      
+      val fileLabels = "   a  b  c  d  e  f  g  h"
+
+      val boardWithRanks = grid.mapRows {
+        row =>
+          "[" + 
+          row.map {
+            case Some(piece) => piece.symbol
+            case None => " "
+          }.mkString("][")
+          + "]"
+      }.zipWithIndex.map {
+        case (rowStr, i) => s"${8 - i} $rowStr"
+      }.mkString("\n")
+
+      s"$fileLabels\n$boardWithRanks"
 end Board

@@ -19,8 +19,8 @@ final class Rook private (color: Color) extends Piece(color):
   override def symbol: String = color match
     /* Note that these may need to be inverted if you are using a dark
      * background terminal. */
-    case White => "♖"
-    case Black => "♜"
+    case White => "R" //"♖"
+    case Black => "R" //"♜"
   override def isValidMove(move: Move, board: Board): Boolean = ???
 end Rook
 
