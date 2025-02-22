@@ -1,0 +1,66 @@
+/** This file was originally created by Huy Truong, and edited by Austin
+  * Mordahl.
+  *
+  * It is freely provided to students of CS 474, taught by Austin Mordahl, at
+  * UIC in Spring 2025 to help start Homework 2.
+  *
+  * You are welcome to use and edit this code in your project, BUT YOU MUST
+  * RETAIN THIS NOTICE AT THE TOP.
+  *
+  * You are neither permitted to distribute this code to anyone outside of the
+  * class nor to include this code in a public repository.
+  */
+package edu.uic.cs474.spring25.homework2
+import board.*
+
+object MoveParser:
+  /** Parse the input. Return either a move if the parse was successful, or None
+    * if the move could not be parsed.
+    *
+    * Note that this method should not check the semantics of the move (leave
+    * that to the board). Instead, this should just check that a move is
+    * well-formed syntactically.
+    *
+    * You are free to implement this however you like. Some ideas:
+    *   - Regular Expressions
+    *   - A combinatorial parsing library for Scala (e.g.,
+    *     scala-parser-combinators or uparse)
+    */
+  def parse(input: String, currentColor: Color): Option[Move] = ???
+end MoveParser
+
+// basic game loop
+trait Game:
+  var board: Board
+  var currentColor: Color = White
+
+  def start(): Unit =
+    while !board.isGameOver do
+      println(board.show)
+      println(s"Current turn: ${currentColor}")
+      println(
+        "Enter your move in long algebraic notation (or type 'resign' to quit):"
+      )
+      val input = scala.io.StdIn.readLine().trim
+      if input.equalsIgnoreCase("resign") then
+        println(s"${currentColor} resigns. Game over.")
+        sys.exit(0)
+      MoveParser.parse(input, currentColor) match
+        case Some(move) =>
+          board.makeMove(move) match
+            case Left(b)   => this.board = b
+            case Right(ex) => ???
+          // switch turn after a valid move
+          currentColor = if currentColor == White then Black else White
+        case None => ???
+      end match
+    end while
+    println("Game over.")
+  end start
+end Game
+
+class ClassicGame extends Game:
+  var board: Board = Board(isVariant = false)
+
+class VariantGame extends Game:
+  var board: Board = Board(isVariant = true)
