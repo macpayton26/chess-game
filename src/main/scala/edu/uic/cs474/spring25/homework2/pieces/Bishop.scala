@@ -27,4 +27,14 @@ end Bishop
 object Bishop extends HasStartingPosition:
   def apply(color: Color): Bishop = new Bishop(color)
 
-  def getStartingPositions: Position | Seq[Position] = ???
+  def getStartingPositions(color: Color): Position | Seq[Position] = 
+    color match
+      case White => Seq(
+        Position('c', 1), // queen side
+        Position('f', 1)  // king side
+      )
+      case Black => Seq(
+        Position('c', 8), // queen side
+        Position('f', 8)  // king side
+      )
+end Bishop

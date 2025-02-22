@@ -31,8 +31,8 @@ end MoveParser
 
 // basic game loop
 trait Game:
-  var board: Board
-  var currentColor: Color = White
+  var board: Board // Mutable: the board will update every turn.
+  var currentColor: Color = White // Mutabe: the color will alternate between White and Black
 
   def start(): Unit =
     while !board.isGameOver do

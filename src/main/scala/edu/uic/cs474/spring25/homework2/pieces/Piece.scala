@@ -39,5 +39,5 @@ trait HasStartingPosition:
     * (i.e., king or queen), then this returns only one position. Otherwise, for
     * non-unique pieces, it will return all of their positions.
     */
-  def getStartingPositions: Position | Seq[Position]
+  def getStartingPositions(color: Color): Position | Seq[Position]
 end HasStartingPosition

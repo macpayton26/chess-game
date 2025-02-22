@@ -31,5 +31,10 @@ object GridManager:
     def withoutPieceAt(position: Position): Grid =
       val (row, col) = position.toIndex
       g.updated(row, g(row).updated(col, None))
+
+    def getPieceAt(position: Position): Option[Piece] = 
+      val (row, col) = position.toIndex
+      g(row)(col)
+
   end extension
 end GridManager

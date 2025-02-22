@@ -15,6 +15,8 @@ package board
 
 import exceptions.ChessException
 import util.Show
+import pieces.Piece
+import edu.uic.cs474.spring25.homework2.exceptions.InvalidPositionError
 
 // the Board class represents the game state (an 8x8 grid) and implements move execution and rendering
 class Board private (
@@ -32,6 +34,12 @@ class Board private (
   def makeMove(move: Move): Either[Board, ChessException] =
     ???
 
+  def getPieceAt(position: Position): Option[Piece] =
+    if position.isValid then 
+      grid.getPieceAt(position)
+    else
+      throw InvalidPositionError()
+  
   /** May be useful if you want to render the board differently depending on
     * whether the game is over or not.
     */

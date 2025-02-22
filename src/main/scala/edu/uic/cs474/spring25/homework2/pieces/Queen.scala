@@ -26,5 +26,8 @@ end Queen
 
 object Queen extends HasStartingPosition:
   def apply(color: Color): Queen                     = new Queen(color)
-  def getStartingPositions: Position | Seq[Position] = ???
+  def getStartingPositions(color: Color): Position | Seq[Position] = 
+    color match
+      case White => Position('d', 1)
+      case Black => Position('d', 8)
 end Queen

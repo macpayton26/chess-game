@@ -26,4 +26,15 @@ end Rook
 
 object Rook extends HasStartingPosition:
   def apply(color: Color): Rook                      = new Rook(color)
-  def getStartingPositions: Position | Seq[Position] = ???
+  def getStartingPositions(color: Color): Position | Seq[Position] = 
+    color match
+      case White => Seq(
+        Position('a', 1), // queen side
+        Position('h', 1)  // king side
+      )
+      case Black => Seq(
+        Position('a', 8), // queen side
+        Position('h', 8)  // king side
+      )
+
+end Rook

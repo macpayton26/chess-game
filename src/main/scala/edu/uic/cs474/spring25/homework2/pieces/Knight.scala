@@ -26,4 +26,14 @@ end Knight
 
 object Knight extends HasStartingPosition:
   def apply(color: Color): Knight                    = new Knight(color)
-  def getStartingPositions: Position | Seq[Position] = ???
+  def getStartingPositions(color: Color): Position | Seq[Position] = 
+    color match
+      case White => Seq(
+        Position('b', 1), // queen side
+        Position('g', 1)  // king side
+      )
+      case Black => Seq(
+        Position('b', 8), // queen side
+        Position('g', 8)  // king side
+      )
+end Knight

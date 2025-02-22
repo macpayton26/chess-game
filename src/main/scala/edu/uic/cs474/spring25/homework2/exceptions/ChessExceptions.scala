@@ -23,3 +23,8 @@ final case class InvalidPositionError(
     message: String = "Invalid position given.",
     cause: Throwable = null
 ) extends ChessException(message, cause)
+
+final case class InvalidCaptureError(
+    message: String = "There's no piece to capture at the specified target.",
+    cause: Throwable = null
+) extends ChessException(message, cause)

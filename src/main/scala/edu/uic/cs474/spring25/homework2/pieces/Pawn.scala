@@ -14,17 +14,77 @@ package edu.uic.cs474.spring25.homework2
 package pieces
 
 import board.*
+import edu.uic.cs474.spring25.homework2.exceptions.InvalidCaptureError
 
 class Pawn protected (color: Color) extends Piece(color):
-  var hasMoved = false
+  var hasMoved = false // Mutable: will need to be changed to true once an instance of Pawn has moved.
   override def symbol: String = color match
     /* Note that these may need to be inverted if you are using a dark
      * background terminal. */
     case White => "♙"
     case Black => "♟"
-  override def isValidMove(move: Move, board: Board): Boolean = ???
+  override def isValidMove(move: Move, board: Board): Boolean = 
+    // need to check for promotion
+    if this.hasMoved then 
+      if move.isCapture then
+        if move.isEnPassant then ???
+        else // is not en passant
+          board.getPieceAt(move.end) match
+            case Some(piece) => 
+              if (move.color != piece.color) then
+                move.color match
+                  case White =>
+                    move.end == move.start.shift(1, -1) || 
+                    move.end == move.start.shift(1, 1)
+                  case Black =>
+                    move.end == move.start.shift(-1, -1) || 
+                    move.end == move.start.shift(-1, 1)
+              else false
+            case None => false
+      else // Pawn is not capturing
+        move.color match
+          case White => move.end == move.start.shift(1, 0)
+          case Black => move.end == move.start.shift(-1, 0)
+      
+/*       move.promotion match
+        case Some(value) =>
+
+        case None => () */
+    else false // pawn's first move
+  
+/*   private def promotionCheck(move: Move): Boolean = 
+    val valid = false
+    
+    move.promotion match
+      case Some('Q') =>
+      case Some('B') =>
+      case Some('N') 
+
+    valid */
 end Pawn
 
 object Pawn extends HasStartingPosition:
   def apply(color: Color): Pawn                      = new Pawn(color)
-  def getStartingPositions: Position | Seq[Position] = ???
+  def getStartingPositions(color: Color): Position | Seq[Position] = 
+    color match
+      case White => Seq[Position](
+        Position('a', 2),
+        Position('b', 2),
+        Position('c', 2),
+        Position('d', 2),
+        Position('e', 2),
+        Position('f', 2),
+        Position('g', 2),
+        Position('h', 2)
+      )
+      case Black => Seq[Position](
+        Position('a', 7),
+        Position('b', 7),
+        Position('c', 7),
+        Position('d', 7),
+        Position('e', 7),
+        Position('f', 7),
+        Position('g', 7),
+        Position('h', 7)
+      )
+end Pawn

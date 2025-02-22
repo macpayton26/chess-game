@@ -24,5 +24,5 @@ object ProbabilisticPawn extends HasStartingPosition:
   def apply(color: Color): ProbabilisticPawn =
     new ProbabilisticPawn(color)
 
-  def getStartingPositions: Position | Seq[Position] = ???
+  def getStartingPositions(color: Color): Position | Seq[Position] = ???
 end ProbabilisticPawn

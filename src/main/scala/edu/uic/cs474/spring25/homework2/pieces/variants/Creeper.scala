@@ -23,4 +23,4 @@ class Creeper private (color: Color) extends King(color):
 object Creeper extends HasStartingPosition:
   def apply(color: Color): Creeper =
     new Creeper(color)
-  def getStartingPositions: Position | Seq[Position] = ???
+  def getStartingPositions(color: Color): Position | Seq[Position] = ???

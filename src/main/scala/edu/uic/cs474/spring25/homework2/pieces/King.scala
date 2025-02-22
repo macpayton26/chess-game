@@ -28,6 +28,10 @@ class King protected (color: Color) extends Piece(color):
     ???
 end King
 
-object King:
+object King extends HasStartingPosition:
   def apply(color: Color): King                      = new King(color)
-  def getStartingPositions: Position | Seq[Position] = ???
+  def getStartingPositions(color: Color): Position | Seq[Position] = 
+    color match
+      case White => Position('e', 1)
+      case Black => Position('e', 8)
+end King

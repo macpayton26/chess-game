@@ -23,4 +23,4 @@ class SuperBishop private (color: Color) extends Bishop(color):
 object SuperBishop extends HasStartingPosition:
   def apply(color: Color): SuperBishop =
     new SuperBishop(color)
-  def getStartingPositions: Position | Seq[Position] = ???
+  def getStartingPositions(color: Color): Position | Seq[Position] = ???
