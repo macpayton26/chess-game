@@ -14,7 +14,7 @@ package edu.uic.cs474.spring25.homework2
 package pieces
 
 import board.*
-import edu.uic.cs474.spring25.homework2.exceptions.InvalidCaptureError
+//import edu.uic.cs474.spring25.homework2.exceptions.InvalidCaptureError
 
 class Pawn protected (color: Color) extends Piece(color):
   var hasMoved = false // Mutable: will need to be changed to true once an instance of Pawn has moved.
@@ -28,6 +28,14 @@ class Pawn protected (color: Color) extends Piece(color):
     if this.hasMoved then 
       if move.isCapture then
         if move.isEnPassant then ???
+/*          move.color match
+              case White => 
+                if board.getPieceAt(move.end.shift(-1, 0)) == Some(Pawn) then false
+                else
+                  
+
+              case Black =>
+*/          
         else // is not en passant
           board.getPieceAt(move.end) match
             case Some(piece) => 
@@ -46,12 +54,23 @@ class Pawn protected (color: Color) extends Piece(color):
           case White => move.end == move.start.shift(1, 0)
           case Black => move.end == move.start.shift(-1, 0)
       
-/*       move.promotion match
-        case Some(value) =>
+    else // pawn's first move
+      move.color match
+        case White => 
+          if move.isCapture then
+            move.end == move.start.shift(1, 1) ||
+            move.end == move.start.shift(1, -1)
+          else
+            move.end == move.start.shift(1, 0) ||
+            move.end == move.start.shift(2, 0)
+        case Black =>
+          if move.isCapture then
+            move.end == move.start.shift(-1, 1) ||
+            move.end == move.start.shift(-1, -1)
+          else
+            move.end == move.start.shift(-1, 0) ||
+            move.end == move.start.shift(-2, 0)
 
-        case None => () */
-    else false // pawn's first move
-  
 /*   private def promotionCheck(move: Move): Boolean = 
     val valid = false
     
