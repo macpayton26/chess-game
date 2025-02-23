@@ -16,11 +16,15 @@ package pieces
 import board.*
 
 class Bishop protected (color: Color) extends Piece(color):
+  //whiteBackground
+  //blackText
+  //reset
+
   override def symbol: String = color match
     /* Note that these may need to be inverted if you are using a dark
      * background terminal. */
-    case White => "♗"
-    case Black => "♝"
+    case White => s"${whiteBackground}${blackText}B${reset}" //"♗"
+    case Black => "B" //"♝"
   override def isValidMove(move: Move, board: Board): Boolean = ???
 end Bishop
 

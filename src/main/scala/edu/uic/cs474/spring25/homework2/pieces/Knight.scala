@@ -19,7 +19,7 @@ final class Knight private (color: Color) extends Piece(color):
   override def symbol: String = color match
     /* Note that these may need to be inverted if you are using a dark
      * background terminal. */
-    case White => "N" //"♘"
+    case White => s"${whiteBackground}${blackText}N${reset}" //"♘"
     case Black => "N" //"♞"
   override def isValidMove(move: Move, board: Board): Boolean = ???
 end Knight

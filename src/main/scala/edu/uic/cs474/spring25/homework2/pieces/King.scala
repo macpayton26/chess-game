@@ -19,7 +19,7 @@ class King protected (color: Color) extends Piece(color):
   override def symbol: String = color match
     /* Note that these may need to be inverted if you are using a dark
      * background terminal. */
-    case White => "K"//"♔"
+    case White => s"${whiteBackground}${blackText}K${reset}"//"♔"
     case Black => "K" //"♚"
   override def isValidMove(move: Move, board: Board): Boolean = ???
   final def isInCheck(board: Board): Boolean                  = ???

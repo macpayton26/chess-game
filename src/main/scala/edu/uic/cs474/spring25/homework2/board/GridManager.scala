@@ -32,7 +32,7 @@ object GridManager:
       val (row, col) = position.toIndex
       g.updated(row, g(row).updated(col, None))
 
-    def mapRows[A](f: List[Option[Piece]] => A): List[A] = g.map(f)
+    def mapRows[A](f: List[Option[Piece]] => A): List[A] = g.reverseMap(f)
 
     def getPieceAt(position: Position): Option[Piece] = 
       val (row, col) = position.toIndex

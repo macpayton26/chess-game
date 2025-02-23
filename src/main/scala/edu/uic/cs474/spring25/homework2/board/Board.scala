@@ -70,7 +70,7 @@ object Board:
           (Queen, (color: Color) => Queen(color)),
           (King, (color: Color) => King(color))
         )
-        val colors = List(White, Black)
+        val colors = List(White, Black) // want black pieces to be on top of board
 
         colors.foldLeft(GridManager.Grid()) { (grid, color) =>
           pieces.foldLeft(grid) { (currentGrid, pieceTuple) =>
