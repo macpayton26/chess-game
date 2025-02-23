@@ -23,53 +23,69 @@ class Pawn protected (color: Color) extends Piece(color):
      * background terminal. */
     case White => s"${whiteBackground}${blackText}p${reset}" //"♙"
     case Black => "p" //"♟"
-  override def isValidMove(move: Move, board: Board): Boolean = 
-    // need to check for promotion
-    if this.hasMoved then 
-      if move.isCapture then
-        if move.isEnPassant then ???
-/*          move.color match
-              case White => 
-                if board.getPieceAt(move.end.shift(-1, 0)) == Some(Pawn) then false
-                else
-                  
 
-              case Black =>
-*/          
-        else // is not en passant
-          board.getPieceAt(move.end) match
-            case Some(piece) => 
-              if (move.color != piece.color) then
-                move.color match
-                  case White =>
-                    move.end == move.start.shift(1, -1) || 
-                    move.end == move.start.shift(1, 1)
-                  case Black =>
-                    move.end == move.start.shift(-1, -1) || 
-                    move.end == move.start.shift(-1, 1)
-              else false
-            case None => false
-      else // Pawn is not capturing
+  override def isValidMove(move: Move, board: Board): Boolean = 
+    // 1: Are the start and end positions valid?
+    if !move.start.isValid || !move.end.isValid then false
+    else if invalidPropertiesCheck() then false
+    else if move.promotion.exists("QRBN".contains(_)) then ??? // promotionCheck() - only want it throwing false if invalid
+    else if move.isCapture then captureMove()
+    else standardMove()
+    end if
+
+    //////////////////////////////////////////////
+    // Pawn.isValidMove() helper functions
+    //////////////////////////////////////////////
+
+    // Confirms that the move was not declared with invalid properties
+    def invalidPropertiesCheck(): Boolean =
+    // override def invalidPropertiesCheck(): Boolean = 
+      move.isCastle
+      // InvalidPropertiesError: "Pawns may not castle."
+    end invalidPropertiesCheck
+
+    def captureMove(): Boolean = 
+    // override def captureMove(): Boolean = 
+      // Is your piece at move.end?
+      board.getPieceAt(move.end) match
+        case Some(piece) if move.color == piece.color => false
+        case None => false
+        case _ => // proceed
+
+      if move.isEnPassant then ??? // NEED TO IMPLEMENT
+      end if
+        
+      move.color match
+        case White =>
+          move.end == move.start.shift(1, -1) ||
+          move.end == move.start.shift(1, 1)
+        case Black => 
+          move.end == move.start.shift(-1, -1) ||
+          move.end == move.start.shift(-1, 1)
+    end captureMove
+
+    def standardMove(): Boolean =
+    // override def standardMove(): Boolean =
+      if board.getPieceAt(move.end) != None then false else ()
+
+      if this.hasMoved then
         move.color match
           case White => move.end == move.start.shift(1, 0)
           case Black => move.end == move.start.shift(-1, 0)
-      
-    else // pawn's first move
-      move.color match
-        case White => 
-          if move.isCapture then
-            move.end == move.start.shift(1, 1) ||
-            move.end == move.start.shift(1, -1)
-          else
+      else
+        // Need to check if there is a piece in the way of movement
+        move.color match
+          case White => 
             move.end == move.start.shift(1, 0) ||
-            move.end == move.start.shift(2, 0)
-        case Black =>
-          if move.isCapture then
-            move.end == move.start.shift(-1, 1) ||
-            move.end == move.start.shift(-1, -1)
-          else
+            (move.end == move.start.shift(2, 0) && move.isPathClear(board))
+          case Black =>
             move.end == move.start.shift(-1, 0) ||
-            move.end == move.start.shift(-2, 0)
+            (move.end == move.start.shift(-2, 0)&& move.isPathClear(board))
+      end if
+    end standardMove
+
+    false // Shouldn't get here, but I was getting a compiler error if I didn't have this here.
+  end isValidMove
 
 /*   private def promotionCheck(move: Move): Boolean = 
     val valid = false

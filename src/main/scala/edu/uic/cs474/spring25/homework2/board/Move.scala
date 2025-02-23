@@ -26,4 +26,44 @@ case class Move(
     isCastle: Boolean = false,
     isEnPassant: Boolean = false,
     promotion: Option[Char] = None
-)
+):
+
+  def isPathClear(board: Board): Boolean =
+    if start.file == end.file then // vertical movement
+      val step = 
+        if start.rank < end.rank then 1 // moving up
+        else -1 // moving down
+
+      val intermediatePositions = (start.rank + step until end.rank by step).map(
+        rank => Position(start.file, rank)
+      )
+      intermediatePositions.forall(board.getPieceAt(_).isEmpty)
+    
+    else if start.rank == end.rank then // horizontal movement
+      val step = 
+        if start.file < end.file then 1 //moving right
+        else -1 // moving left
+
+      val intermediatePositions = (start.file + step until end.file by step).map(
+        file => Position(file.toChar, start.rank)
+      )
+      intermediatePositions.forall(board.getPieceAt(_).isEmpty)
+
+    else if Math.abs(end.file - start.file) == Math.abs(end.rank - start.rank) then // diagonal movement
+      val fileStep = 
+        if start.file < end.file then 1 // moving right 
+        else -1 // moving left
+      val rankStep = 
+        if end.rank > start.rank then 1 // moving up 
+        else -1 // moving down
+
+      val intermediatePositions = (1 until Math.abs(end.file - start.file)).map(
+        i => Position((start.file + i * fileStep).toChar, start.rank + i * rankStep)
+      )
+      intermediatePositions.forall(board.getPieceAt(_).isEmpty)
+
+    else // non-linear movement, e.g. Knight 
+      true
+    end if   
+  end isPathClear
+end Move

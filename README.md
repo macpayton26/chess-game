@@ -108,3 +108,41 @@ While I have included lots of test case descriptions already, I encourage you to
 ## The Help That is Available to You
 
 The scope of this homework is quite a bit larger than Homework 1. Therefore, I recommend that you start immediately, and take advantage of the professor and TA's office hours. We are always happy to take a look at what you have so far and counsel you on how to proceed.
+
+
+
+## QUESTIONS:
+1) I've declared some of the same functions in all of my pieces. Specifically:
+      - Piece.isValidMove().invalidPropertiesCheck()
+      - Piece.isValidMove().captureMove()
+      - Piece.isValidMove().standardMove()
+   However, when I declare these as functions in Piece.scala and attempt to override them in the individual pieces, I get errors and am not sure why.
+
+2) When I implement *.isValidMove(), if I don't include some Boolean at the end, I get a compiler error that it's returning type Unit 
+   instead of the required type Boolean.
+      - Is this because I've declared the helper functiosn after the conditional chain that would result in some Boolean?
+
+
+
+## CHANGE LOG - Mac
+2025.02.22 - Added starting positions to all pieces for standard chess
+           - Generated classic board with pieces at correct positions
+           - Started Pawn.isValidMove()
+           - Added InvalidCaptureError to ChessExceptions.scala
+
+2025.02.23 - Work on Pawn.isValidMove():
+              - Implemented two helper functions: Pawn.isValidMove().captureMove() and *.standardMove()
+              - Broke Pawn.isValidMove() code down to make it more readable
+           - Implemented Move.isPathClear() - utilized to check if a piece's path is clear for standard moves
+           - Stepped away from Pawn.isValidMove, needing to implement:
+              - isEnPassant handling
+              - Promotion handling
+           - Implemented Bishop.isValidMove()
+           - Added InvalidMoveError and InvalidPropertiesError to ChessExceptions.scala
+              - Note about unutilized errors: I'm adding comments about where the errors will go; before utilizing them,
+                I want to make sure that the program works overall.
+           - Attempted to declare Piece.isValidMove.captureMove() and Piece.isValidMove().standardMove() as helper functions
+             which need to be overridden in every instance of a Piece subclass, but I was getting errors.
+           - Implemented Knight.isValidMove()
+           - Implemented Rook.isValidMove()
+           - Implemented Queen.isValidMove()

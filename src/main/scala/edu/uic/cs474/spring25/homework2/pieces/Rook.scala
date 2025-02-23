@@ -21,9 +21,52 @@ final class Rook private (color: Color) extends Piece(color):
      * background terminal. */
     case White => s"${whiteBackground}${blackText}R${reset}" //"♖"
     case Black => "R" //"♜"
-  override def isValidMove(move: Move, board: Board): Boolean = ???
+  override def isValidMove(move: Move, board: Board): Boolean =
+    if !move.start.isValid || !move.end.isValid then false
+    else if invalidPropertiesCheck() then false
+    else if !nonDiagonalMoveCheck() then false
+    else if move.isCapture then captureMove()
+    else standardMove()
+    end if
+
+    ////////////////////////////////////////////////
+    // Rook.isValidMove() helper functions
+    ////////////////////////////////////////////////
+
+    // Confirms that the move was declared without invalid properties.
+    def invalidPropertiesCheck(): Boolean = 
+    // override def invalidPropertiesCheck(): Boolean =
+      move.isEnPassant || move.promotion != None
+      // InvalidPropertiesError: "Rooks may not attack en passant or be promoted."
+    end invalidPropertiesCheck
+
+    // Confirms that the move was declared only vertically or horizontally.
+    def nonDiagonalMoveCheck(): Boolean = 
+      move.start.file == move.end.file ||
+      move.start.rank == move.end.rank
+    end nonDiagonalMoveCheck
+
+    def captureMove(): Boolean = 
+    // override def captureMove(): Boolean =
+      // Is your piece at end?
+      board.getPieceAt(move.end) match
+        case Some(piece) if move.color == piece.color => false // InvalidCaptureError: "You can't capture your own piece!"
+        case None => false // InvalidCaptureError
+        case _ => true
+    end captureMove
+
+    def standardMove(): Boolean = 
+    // override def standardMove(): Boolean =
+      board.getPieceAt(move.end) match
+        case Some(piece) => false // InvalidMoveError: "Declare this as a capture move."
+        case None => move.isPathClear(board) // InvalidMoveError: "There is a piece in your way."
+    false
+  end isValidMove
 end Rook
 
+/////////////////////////////
+// Companion object
+/////////////////////////////
 object Rook extends HasStartingPosition:
   def apply(color: Color): Rook                      = new Rook(color)
   def getStartingPositions(color: Color): Position | Seq[Position] = 

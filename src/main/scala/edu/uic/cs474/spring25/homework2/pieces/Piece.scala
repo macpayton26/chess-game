@@ -33,6 +33,9 @@ trait Piece(val color: Color):
     *   True if the move is valid, False otherwise.
     */
   def isValidMove(move: Move, board: Board): Boolean
+    //def invalidPropertiesCheck: Boolean | Every piece is going to have these, so I figured I would declare them as
+    //def captureMove(): Boolean          | methods to be overridden, but it wasn't allowing me to do that.
+    //def standardMove(): Boolean         | 
 end Piece
 
 /** Provides a `getStartingPositions` method to ease initial board construction.

@@ -21,7 +21,51 @@ final class Knight private (color: Color) extends Piece(color):
      * background terminal. */
     case White => s"${whiteBackground}${blackText}N${reset}" //"♘"
     case Black => "N" //"♞"
-  override def isValidMove(move: Move, board: Board): Boolean = ???
+
+  override def isValidMove(move: Move, board: Board): Boolean = 
+    if !move.start.isValid || !move.end.isValid then false
+    else if invalidPropertiesCheck() then false
+    else if !knightMoveCheck() then false
+    else if move.isCapture then captureMove()
+    else standardMove()
+
+    //////////////////////////////////////////////
+    // Knight.isValid() helper functions
+    //////////////////////////////////////////////
+    
+    // Confirms that the Knight move is not declared with invalid properties
+    def invalidPropertiesCheck(): Boolean =
+    // override def invalidPropertiesCheck(): Boolean =
+      move.isCastle || move.isEnPassant || move.promotion != None 
+      // InvalidPropertiesError: "Knights may not castle, attack en passant, or be promoted."
+    end invalidPropertiesCheck
+
+    // Confirms that the knight is moving in the 'L' pattern
+    def knightMoveCheck(): Boolean =
+      Math.abs(move.end.file) == Math.abs(move.end.rank + 1) || 
+      Math.abs(move.end.rank) == Math.abs(move.end.file + 1)
+      // InvalidMoveError: "Knights may only move in an 'L' pattern: 2 spaces either horizontally or vertically" + 
+      //                   "and 1 space either vertically or horizontally (depending on prior choice)"
+    end knightMoveCheck    
+
+    // Logic for a Knight capture move
+    def captureMove(): Boolean = 
+    // override def captureMove(): Boolean =
+      board.getPieceAt(move.end) match
+        case Some(piece) if move.color == piece.color => false
+        case None => false
+        case _ => true
+    end captureMove
+
+    def standardMove(): Boolean =
+    // override def standardMove(): Boolean =
+      board.getPieceAt(move.end) match
+        case Some(piece) => false
+        case None => true // Knights' paths don't need to be checked
+    end standardMove
+    
+    false // Need something here
+  end isValidMove
 end Knight
 
 object Knight extends HasStartingPosition:

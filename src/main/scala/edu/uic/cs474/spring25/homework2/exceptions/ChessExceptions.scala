@@ -28,3 +28,13 @@ final case class InvalidCaptureError(
     message: String = "There's no piece to capture at the specified target.",
     cause: Throwable = null
 ) extends ChessException(message, cause)
+
+final case class InvalidMoveError(
+  message: String = "The move you declared is invalid.",
+  cause: Throwable = null
+) extends ChessException(message, cause)
+
+final case class InvalidPropertiesError(
+  message: String = "The move declared invalid properties of the piece you're moving.",
+  cause: Throwable = null
+) extends ChessException(message, cause)
