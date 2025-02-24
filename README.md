@@ -148,3 +148,7 @@ The scope of this homework is quite a bit larger than Homework 1. Therefore, I r
            - Implemented Queen.isValidMove()
 
 2025.02.24 - Started King.isValidMove()
+           - Implemented most of King.isValidMove()
+              - Need to implement:
+                  - isCastle()
+                  - isInCheck(): utilized in captureMove() and standardMove()

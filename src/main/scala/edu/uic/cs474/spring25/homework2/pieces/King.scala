@@ -36,6 +36,7 @@ class King protected (color: Color) extends Piece(color):
 
     // Confirms that the move is not passed with invalid properties
     def invalidPropertiesCheck(): Boolean = 
+    //override def invalidPropertiesCheck(): Boolean = 
       move.isEnPassant || move.promotion != None
       // InvalidPropertiesError: "The King may not attack en passant or be promoted."
     end invalidPropertiesCheck
@@ -48,9 +49,8 @@ class King protected (color: Color) extends Piece(color):
       diagonalMoveCheck() || nonDiagonalMoveCheck()
 
       def diagonalMoveCheck(): Boolean = 
-        (Math.abs(move.end.file - move.start.file) == Math.abs(move.end.rank - move.start.rank)) &&
-        (move.end.rank == move.start.rank + 1) ||
-        (move.end.rank == move.start.rank - 1)
+        (Math.abs(move.end.file - move.start.file) == Math.abs(move.end.rank - move.start.rank)) && 
+        (Math.abs(move.end.file - move.start.file) == 1)
       end diagonalMoveCheck
 
       def nonDiagonalMoveCheck(): Boolean = 
@@ -61,8 +61,25 @@ class King protected (color: Color) extends Piece(color):
       false
     end kingMoveCheck
 
-    def captureMove(): Boolean = ???
-    def standardMove(): Boolean = ???
+    // Confirms that a capture move is valid for the King
+    def captureMove(): Boolean =
+    //override def captureMove(): Boolean = 
+      board.getPieceAt(move.end) match
+        case Some(piece) if move.color == piece.color => false 
+        case None => false
+        case _ => !this.isInCheck(board) 
+          // need to check for move.end
+          // if King@move.end -> isInCheck() = true, return false;
+          // if King@move.end -> isInCheck() = false, return true;
+          // likely requires implementation of Move.scala to check future moves
+    end captureMove
+
+    def standardMove(): Boolean = 
+    //override def standardMove(): Boolean = 
+      board.getPieceAt(move.end) match
+        case Some(piece) => false // InvalidMoveError: "Declare this move as an attack."
+        case None => !this.isInCheck(board)
+    end standardMove
 
     false
   end isValidMove

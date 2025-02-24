@@ -70,7 +70,7 @@ object Board:
           (Queen, (color: Color) => Queen(color)),
           (King, (color: Color) => King(color))
         )
-        val colors = List(White, Black) // want black pieces to be on top of board
+        val colors = List(White, Black)
 
         colors.foldLeft(GridManager.Grid()) { (grid, color) =>
           pieces.foldLeft(grid) { (currentGrid, pieceTuple) =>
@@ -84,18 +84,6 @@ object Board:
                 currentGrid.withPieceAt(createPiece(color), position)
           }
         }
-
-/*         val classicGridUpdated = 
-          for (color <- colors)
-            for (piece <- pieceConstructors)
-              piece.getStartingPositions(color) match
-                case positions: Seq[Position] =>
-                  for (positions <- piece.getStartingPositions(color))
-                    classicGrid.withPieceAt(piece, position)
-                case position: Position =>
-                  classicGrid.withPieceAt(piece, piece.getStartingPositions(color))
- */              
-        //classicGrid()
     new Board(startingGrid)
   end apply
 
