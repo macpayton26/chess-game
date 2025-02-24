@@ -25,6 +25,7 @@ final class Rook private (color: Color) extends Piece(color):
     if !move.start.isValid || !move.end.isValid then false
     else if invalidPropertiesCheck() then false
     else if !nonDiagonalMoveCheck() then false
+    else if move.isCastle then castleMove()
     else if move.isCapture then captureMove()
     else standardMove()
     end if
@@ -45,6 +46,8 @@ final class Rook private (color: Color) extends Piece(color):
       move.start.file == move.end.file ||
       move.start.rank == move.end.rank
     end nonDiagonalMoveCheck
+
+    def castleMove(): Boolean = ???
 
     def captureMove(): Boolean = 
     // override def captureMove(): Boolean =

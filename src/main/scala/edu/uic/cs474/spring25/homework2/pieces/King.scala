@@ -21,7 +21,52 @@ class King protected (color: Color) extends Piece(color):
      * background terminal. */
     case White => s"${whiteBackground}${blackText}K${reset}"//"♔"
     case Black => "K" //"♚"
-  override def isValidMove(move: Move, board: Board): Boolean = ???
+  override def isValidMove(move: Move, board: Board): Boolean =
+    if !move.start.isValid || !move.end.isValid then false
+    else if invalidPropertiesCheck() then false
+    else if move.isCastle then castleMove()
+    else if !kingMoveCheck() then false
+    else if move.isCapture then captureMove()
+    else standardMove()
+    end if
+
+    ////////////////////////////////////////////////
+    // King.isValidMove() helper functions
+    ////////////////////////////////////////////////
+
+    // Confirms that the move is not passed with invalid properties
+    def invalidPropertiesCheck(): Boolean = 
+      move.isEnPassant || move.promotion != None
+      // InvalidPropertiesError: "The King may not attack en passant or be promoted."
+    end invalidPropertiesCheck
+
+    // Confirms that the pieces are in the correct place for castling
+    def castleMove(): Boolean = ???
+
+    // Confirms that the declared move is valid for the piece (King)
+    def kingMoveCheck(): Boolean =
+      diagonalMoveCheck() || nonDiagonalMoveCheck()
+
+      def diagonalMoveCheck(): Boolean = 
+        (Math.abs(move.end.file - move.start.file) == Math.abs(move.end.rank - move.start.rank)) &&
+        (move.end.rank == move.start.rank + 1) ||
+        (move.end.rank == move.start.rank - 1)
+      end diagonalMoveCheck
+
+      def nonDiagonalMoveCheck(): Boolean = 
+        (move.start.file == move.end.file && ((move.end.rank == (move.start.rank + 1)) || (move.end.rank == (move.start.rank - 1)))) || 
+        (move.start.rank == move.end.rank && ((move.end.file == (move.start.file + 1)) || (move.end.file == (move.start.file - 1))))
+      end nonDiagonalMoveCheck
+
+      false
+    end kingMoveCheck
+
+    def captureMove(): Boolean = ???
+    def standardMove(): Boolean = ???
+
+    false
+  end isValidMove
+
   final def isInCheck(board: Board): Boolean                  = ???
   final def isInCheckmate(board: Board): Boolean =
     assert(this.isInCheck(board))

@@ -146,3 +146,5 @@ The scope of this homework is quite a bit larger than Homework 1. Therefore, I r
            - Implemented Knight.isValidMove()
            - Implemented Rook.isValidMove()
            - Implemented Queen.isValidMove()
+
+2025.02.24 - Started King.isValidMove()
