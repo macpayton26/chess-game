@@ -22,49 +22,47 @@ final class Rook private (color: Color) extends Piece(color):
     case White => s"${whiteBackground}${blackText}R${reset}" //"♖"
     case Black => "R" //"♜"
   override def isValidMove(move: Move, board: Board): Boolean =
-    if !move.start.isValid || !move.end.isValid then false
-    else if invalidPropertiesCheck() then false
-    else if !nonDiagonalMoveCheck() then false
-    else if move.isCastle then castleMove()
-    else if move.isCapture then captureMove()
-    else standardMove()
-    end if
-
     ////////////////////////////////////////////////
     // Rook.isValidMove() helper functions
     ////////////////////////////////////////////////
 
-    // Confirms that the move was declared without invalid properties.
-    def invalidPropertiesCheck(): Boolean = 
-    // override def invalidPropertiesCheck(): Boolean =
-      move.isEnPassant || move.promotion != None
-      // InvalidPropertiesError: "Rooks may not attack en passant or be promoted."
-    end invalidPropertiesCheck
-
     // Confirms that the move was declared only vertically or horizontally.
-    def nonDiagonalMoveCheck(): Boolean = 
+    def rookMoveCheck(): Boolean = 
       move.start.file == move.end.file ||
       move.start.rank == move.end.rank
-    end nonDiagonalMoveCheck
+    end rookMoveCheck
 
     def castleMove(): Boolean = ???
 
-    def captureMove(): Boolean = 
-    // override def captureMove(): Boolean =
-      // Is your piece at end?
-      board.getPieceAt(move.end) match
-        case Some(piece) if move.color == piece.color => false // InvalidCaptureError: "You can't capture your own piece!"
-        case None => false // InvalidCaptureError
-        case _ => true
-    end captureMove
+    //////////////////////////////////////////
+    // Rook.isValidMove method logic
+    //////////////////////////////////////////
 
-    def standardMove(): Boolean = 
-    // override def standardMove(): Boolean =
-      board.getPieceAt(move.end) match
-        case Some(piece) => false // InvalidMoveError: "Declare this as a capture move."
-        case None => move.isPathClear(board) // InvalidMoveError: "There is a piece in your way."
-    false
+    if !move.start.isValid || !move.end.isValid then false
+    else if invalidPropertiesCheck(move) then false
+    else if !rookMoveCheck() then false
+    else if move.isCastle then castleMove()
+    else if move.isCapture then captureMove(move, board)
+    else standardMove(move, board)
+    end if
   end isValidMove
+
+  override def invalidPropertiesCheck(move: Move): Boolean = 
+    move.isEnPassant || move.promotion != None
+  end invalidPropertiesCheck
+
+  override def captureMove(move: Move, board: Board): Boolean = 
+    board.getPieceAt(move.end) match
+      case Some(piece) if move.color == piece.color => false // InvalidCaptureError: "You can't capture your own piece!"
+      case None => false // InvalidCaptureError
+      case _ => true
+  end captureMove
+
+  override def standardMove(move: Move, board: Board): Boolean = 
+    board.getPieceAt(move.end) match
+      case Some(piece) => false // InvalidMoveError: "Declare this as a capture move."
+      case None => move.isPathClear(board) // InvalidMoveError: "There is a piece in your way."
+  end standardMove
 end Rook
 
 /////////////////////////////

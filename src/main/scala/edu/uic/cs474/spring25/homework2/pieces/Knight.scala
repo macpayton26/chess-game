@@ -23,23 +23,9 @@ final class Knight private (color: Color) extends Piece(color):
     case Black => "N" //"♞"
 
   override def isValidMove(move: Move, board: Board): Boolean = 
-    if !move.start.isValid || !move.end.isValid then false
-    else if invalidPropertiesCheck() then false
-    else if !knightMoveCheck() then false
-    else if move.isCapture then captureMove()
-    else standardMove()
-
     //////////////////////////////////////////////
     // Knight.isValid() helper functions
-    //////////////////////////////////////////////
-    
-    // Confirms that the Knight move is not declared with invalid properties
-    def invalidPropertiesCheck(): Boolean =
-    // override def invalidPropertiesCheck(): Boolean =
-      move.isCastle || move.isEnPassant || move.promotion != None 
-      // InvalidPropertiesError: "Knights may not castle, attack en passant, or be promoted."
-    end invalidPropertiesCheck
-
+    //////////////////////////////////////////////    
     // Confirms that the knight is moving in the 'L' pattern
     def knightMoveCheck(): Boolean =
       Math.abs(move.end.file) == Math.abs(move.end.rank + 1) || 
@@ -48,24 +34,36 @@ final class Knight private (color: Color) extends Piece(color):
       //                   "and 1 space either vertically or horizontally (depending on prior choice)"
     end knightMoveCheck    
 
-    // Logic for a Knight capture move
-    def captureMove(): Boolean = 
-    // override def captureMove(): Boolean =
-      board.getPieceAt(move.end) match
-        case Some(piece) if move.color == piece.color => false
-        case None => false
-        case _ => true
-    end captureMove
+    ///////////////////////////////////////////////////
+    // Knight.isValid() method implementation
+    ///////////////////////////////////////////////////
 
-    def standardMove(): Boolean =
-    // override def standardMove(): Boolean =
-      board.getPieceAt(move.end) match
-        case Some(piece) => false
-        case None => true // Knights' paths don't need to be checked
-    end standardMove
-    
-    false // Need something here
+    if !move.start.isValid || !move.end.isValid then false
+    else if invalidPropertiesCheck(move) then false
+    else if !knightMoveCheck() then false
+    else if move.isCapture then captureMove(move, board)
+    else standardMove(move, board)
   end isValidMove
+
+  override def invalidPropertiesCheck(move: Move): Boolean =
+    move.isCastle || move.isEnPassant || move.promotion != None 
+    // InvalidPropertiesError: "Knights may not castle, attack en passant, or be promoted."
+  end invalidPropertiesCheck
+
+  override def captureMove(move: Move, board: Board): Boolean =
+    board.getPieceAt(move.end) match
+      case Some(piece) if move.color == piece.color => false
+      case None => false
+      case _ => true
+  end captureMove
+
+  override def standardMove(move: Move, board: Board): Boolean =
+    board.getPieceAt(move.end) match
+      case Some(piece) => false
+      case None => true // Knights' paths don't need to be checked
+  end standardMove
+
+
 end Knight
 
 object Knight extends HasStartingPosition:

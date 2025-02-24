@@ -22,67 +22,65 @@ class King protected (color: Color) extends Piece(color):
     case White => s"${whiteBackground}${blackText}K${reset}"//"♔"
     case Black => "K" //"♚"
   override def isValidMove(move: Move, board: Board): Boolean =
-    if !move.start.isValid || !move.end.isValid then false
-    else if invalidPropertiesCheck() then false
-    else if move.isCastle then castleMove()
-    else if !kingMoveCheck() then false
-    else if move.isCapture then captureMove()
-    else standardMove()
-    end if
-
     ////////////////////////////////////////////////
     // King.isValidMove() helper functions
     ////////////////////////////////////////////////
-
-    // Confirms that the move is not passed with invalid properties
-    def invalidPropertiesCheck(): Boolean = 
-    //override def invalidPropertiesCheck(): Boolean = 
-      move.isEnPassant || move.promotion != None
-      // InvalidPropertiesError: "The King may not attack en passant or be promoted."
-    end invalidPropertiesCheck
 
     // Confirms that the pieces are in the correct place for castling
     def castleMove(): Boolean = ???
 
     // Confirms that the declared move is valid for the piece (King)
     def kingMoveCheck(): Boolean =
-      diagonalMoveCheck() || nonDiagonalMoveCheck()
-
+      // Checks the diagonal movement is declared correctly
       def diagonalMoveCheck(): Boolean = 
         (Math.abs(move.end.file - move.start.file) == Math.abs(move.end.rank - move.start.rank)) && 
         (Math.abs(move.end.file - move.start.file) == 1)
       end diagonalMoveCheck
 
+      // Confirms the horizontal or vertical movement is declared correctly 
       def nonDiagonalMoveCheck(): Boolean = 
         (move.start.file == move.end.file && ((move.end.rank == (move.start.rank + 1)) || (move.end.rank == (move.start.rank - 1)))) || 
         (move.start.rank == move.end.rank && ((move.end.file == (move.start.file + 1)) || (move.end.file == (move.start.file - 1))))
       end nonDiagonalMoveCheck
 
-      false
+      diagonalMoveCheck() || nonDiagonalMoveCheck()
     end kingMoveCheck
 
-    // Confirms that a capture move is valid for the King
-    def captureMove(): Boolean =
-    //override def captureMove(): Boolean = 
-      board.getPieceAt(move.end) match
-        case Some(piece) if move.color == piece.color => false 
-        case None => false
-        case _ => !this.isInCheck(board) 
-          // need to check for move.end
-          // if King@move.end -> isInCheck() = true, return false;
-          // if King@move.end -> isInCheck() = false, return true;
-          // likely requires implementation of Move.scala to check future moves
-    end captureMove
+    //////////////////////////////////////////
+    // King.isValidMove method logic
+    //////////////////////////////////////////
 
-    def standardMove(): Boolean = 
-    //override def standardMove(): Boolean = 
-      board.getPieceAt(move.end) match
-        case Some(piece) => false // InvalidMoveError: "Declare this move as an attack."
-        case None => !this.isInCheck(board)
-    end standardMove
-
-    false
+    if !move.start.isValid || !move.end.isValid then false
+    else if invalidPropertiesCheck(move) then false
+    else if move.isCastle then castleMove()
+    else if !kingMoveCheck() then false
+    else if move.isCapture then captureMove(move, board)
+    else standardMove(move, board)
+    end if
   end isValidMove
+
+  // Confirms the move was not declared with any invalid properties for the piece
+  override def invalidPropertiesCheck(move: Move): Boolean = 
+    move.isEnPassant || move.promotion != None
+  end invalidPropertiesCheck
+
+  // Confirms that the capture move is valid
+  override def captureMove(move: Move, board: Board): Boolean =
+    board.getPieceAt(move.end) match
+      case Some(piece) if move.color == piece.color => false 
+      case None => false
+      case _ => !this.isInCheck(board) 
+        // need to check for move.end
+        // if King@move.end -> isInCheck() = true, return false;
+        // if King@move.end -> isInCheck() = false, return true;
+        // likely requires implementation of Move.scala to check future moves
+  end captureMove
+
+  override def standardMove(move: Move, board: Board): Boolean = 
+    board.getPieceAt(move.end) match
+      case Some(piece) => false
+      case None => !this.isInCheck(board)
+  end standardMove
 
   final def isInCheck(board: Board): Boolean                  = ???
   final def isInCheckmate(board: Board): Boolean =

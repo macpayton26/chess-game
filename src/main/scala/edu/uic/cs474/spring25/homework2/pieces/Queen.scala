@@ -22,27 +22,11 @@ final class Queen private (color: Color) extends Piece(color):
     case White => s"${whiteBackground}${blackText}Q${reset}" //"♕"
     case Black => "Q" //"♛"
   override def isValidMove(move: Move, board: Board): Boolean =
-    if !move.start.isValid || !move.end.isValid then false
-    else if invalidPropertiesCheck() then false
-    else if !queenMoveCheck() then false
-    else if move.isCapture then captureMove()
-    else standardMove()
-    end if
-
     /////////////////////////////////////////////////
     // Queen.isValidMove() helper functions
     /////////////////////////////////////////////////
 
-    // Confirms that the Queen move is not declared with invalid properties
-    def invalidPropertiesCheck(): Boolean = 
-    // override def invalidPropertiesCheck
-      move.isCastle || move.isEnPassant || move.promotion != None
-      // InvalidPropertiesError: "Queens cannot castle, attack en passant, or be promoted."
-    end invalidPropertiesCheck
-
     def queenMoveCheck(): Boolean = 
-      diagonalMoveCheck() || nonDiagonalMoveCheck()
-      
       def diagonalMoveCheck(): Boolean = 
         Math.abs(move.end.file - move.start.file) == Math.abs(move.end.rank - move.start.rank)
       end diagonalMoveCheck
@@ -52,26 +36,37 @@ final class Queen private (color: Color) extends Piece(color):
         move.start.rank == move.end.rank
       end nonDiagonalMoveCheck
 
-      false
+      diagonalMoveCheck() || nonDiagonalMoveCheck()
     end queenMoveCheck
 
-    def captureMove(): Boolean =
-    // override def captureMove(): Boolean =
-      board.getPieceAt(move.end) match
-        case Some(piece) if move.color == piece.color => false 
-        case None => false
-        case _ =>true
-    end captureMove
+    /////////////////////////////////////////////
+    // Queen.isValidMove() method logic
+    /////////////////////////////////////////////
 
-    def standardMove(): Boolean = 
-    // override def standardMove(): Boolean =
-      board.getPieceAt(move.end) match
-        case Some(piece) => false
-        case None => move.isPathClear(board)
-    end standardMove
-
-    false
+    if !move.start.isValid || !move.end.isValid then false
+    else if invalidPropertiesCheck(move) then false
+    else if !queenMoveCheck() then false
+    else if move.isCapture then captureMove(move, board)
+    else standardMove(move, board)
+    end if
   end isValidMove
+
+  override def invalidPropertiesCheck(move: Move): Boolean = 
+    move.isCastle || move.isEnPassant || move.promotion != None
+  end invalidPropertiesCheck
+
+  override def captureMove(move: Move, board: Board): Boolean = 
+    board.getPieceAt(move.end) match
+      case Some(piece) if move.color == piece.color => false 
+      case None => false
+      case _ =>true
+  end captureMove
+
+  override def standardMove(move: Move, board: Board): Boolean =
+    board.getPieceAt(move.end) match
+      case Some(piece) => false
+      case None => move.isPathClear(board)
+  end standardMove  
 end Queen
 
 object Queen extends HasStartingPosition:

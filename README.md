@@ -152,3 +152,6 @@ The scope of this homework is quite a bit larger than Homework 1. Therefore, I r
               - Need to implement:
                   - isCastle()
                   - isInCheck(): utilized in captureMove() and standardMove()
+           - Refactored pieces:
+              - Moved invalidPropertiesCheck(), captureMove(), and standardMove() out of isValidMove() in Piece.scala,
+                requiring them to be overridden in each individual piece.
