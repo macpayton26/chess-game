@@ -12,8 +12,19 @@
   */
 package edu.uic.cs474.spring25.homework2
 import board.*
+import pieces.*
 
 object MoveParser:
+  //(piece)(starting space)(move type)(ending space)(additional)
+    // piece = ([KQRBN])?
+    // starting space = ([a-h])([1-8])
+    // move type = (-|x)
+    // ending space = ([a-h])([1-8])
+    // additional
+      // promotion = ([QRBN])?
+      // en passant = ([e.p.])?
+  val inputPattern = """([KQBNR])?([a-h])([1-8])(-|x)([a-h])([1-8])((?:[QBNR])|(?:e\.p\.))?""".r
+
   /** Parse the input. Return either a move if the parse was successful, or None
     * if the move could not be parsed.
     *
@@ -26,7 +37,28 @@ object MoveParser:
     *   - A combinatorial parsing library for Scala (e.g.,
     *     scala-parser-combinators or uparse)
     */
-  def parse(input: String, currentColor: Color): Option[Move] = ???
+  def parse(input: String, currentColor: Color): Option[Move] = 
+    input match
+      case inputPattern(piece, startFile, startRank, moveType, endFile, endRank, additional) =>
+        val pieceType = piece match
+          case "K" => King    // Error: this is attempting to create a new instance of the piece,
+          case "Q" => Queen   // which is of type HasStatingPosition. I want to return the current
+          case "B" => Bishop  // instance of the piece, not create a new one.
+          case "N" => Knight
+          case "R" => Rook
+          case _ => Pawn
+        val start = Position(startFile.head, startRank.toInt)
+        val end = Position(endFile.head, endRank.toInt)
+        val isCapture = moveType == "x"
+        val isEnPassant = additional == "e.p."
+        val promotion = additional match
+          case "Q" => Some('Q')
+          case "B" => Some('B')
+          case "N" => Some('N')
+          case "R" => Some('R')
+          case _ => None
+        Some(Move(pieceType, start, end, currentColor, isCapture, isEnPassant, promotion = promotion))
+  end parse
 end MoveParser
 
 // basic game loop

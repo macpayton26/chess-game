@@ -152,3 +152,5 @@ The scope of this homework is quite a bit larger than Homework 1. Therefore, I r
                 requiring them to be overridden in each individual piece.
 
 2025.02.25 - Added equals() method to Position.scala
+           - Added Regex inputPattern to Game.scala
+           - Added piece: Piece as a field for Move
