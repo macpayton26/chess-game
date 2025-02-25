@@ -112,16 +112,10 @@ The scope of this homework is quite a bit larger than Homework 1. Therefore, I r
 
 
 ## QUESTIONS:
-1) I've declared some of the same functions in all of my pieces. Specifically:
-      - Piece.isValidMove().invalidPropertiesCheck()
-      - Piece.isValidMove().captureMove()
-      - Piece.isValidMove().standardMove()
-   However, when I declare these as functions in Piece.scala and attempt to override them in the individual pieces, I get errors and am not sure why.
 
-2) When I implement *.isValidMove(), if I don't include some Boolean at the end, I get a compiler error that it's returning type Unit 
-   instead of the required type Boolean.
-      - Is this because I've declared the helper functiosn after the conditional chain that would result in some Boolean?
 
+## SOURCES:
+ - Regarding regex & parsing: "Beginning Scala 3", pp. 111-129
 
 
 ## CHANGE LOG - Mac
