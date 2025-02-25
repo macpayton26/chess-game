@@ -21,6 +21,10 @@ case class Position private (file: Char, rank: Int):
     Position((file + dc).toChar, rank + dr)
   def isValid: Boolean =
     file >= 'a' && file <= 'h' && rank >= 1 && rank <= 8
+  override def equals(obj: Any): Boolean = obj match
+    case position2: Position => file == position2.file && rank == position2.rank
+    case _ => false
+  end equals
 end Position
 
 object Position:

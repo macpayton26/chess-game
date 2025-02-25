@@ -115,7 +115,7 @@ The scope of this homework is quite a bit larger than Homework 1. Therefore, I r
 
 
 ## SOURCES:
- - Regarding regex & parsing: "Beginning Scala 3", pp. 111-129
+ - Regarding regex & parsing: "Beginning Scala 3", pp. 111-129 (bookmark: p. 116)
 
 
 ## CHANGE LOG - Mac
@@ -149,3 +149,5 @@ The scope of this homework is quite a bit larger than Homework 1. Therefore, I r
            - Refactored pieces:
               - Moved invalidPropertiesCheck(), captureMove(), and standardMove() out of isValidMove() in Piece.scala,
                 requiring them to be overridden in each individual piece.
+
+2025.02.25 - Added equals() method to Position.scala
