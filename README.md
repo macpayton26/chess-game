@@ -115,7 +115,8 @@ The scope of this homework is quite a bit larger than Homework 1. Therefore, I r
 
 
 ## SOURCES:
- - Regarding regex & parsing: "Beginning Scala 3", pp. 111-129 (bookmark: p. 116)
+ - Regarding regex & parsing: "Beginning Scala 3", pp. 111-129 (focus pp. 128-129)
+ - Regex: https://docs.scala-lang.org/tour/regular-expression-patterns.html
 
 
 ## CHANGE LOG - Mac
