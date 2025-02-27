@@ -154,3 +154,8 @@ The scope of this homework is quite a bit larger than Homework 1. Therefore, I r
 2025.02.25 - Added equals() method to Position.scala
            - Added Regex inputPattern to Game.scala
            - Added piece: Piece as a field for Move
+
+2025.02.26 - Removed piece: Piece field from Move - it was giving me an unintended error, and I feel I can utilize pieces elsewhere.
+           - Added castle moves to parser
+           - Implemented Pawn.enPassantCheck()
+           - Thought through logic of Pawn.promotionCheck()

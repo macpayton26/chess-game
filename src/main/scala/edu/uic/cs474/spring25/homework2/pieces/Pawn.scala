@@ -28,6 +28,7 @@ class Pawn protected (color: Color) extends Piece(color):
     if !move.start.isValid || !move.end.isValid then false
     else if invalidPropertiesCheck(move) then false
     else if move.promotion.exists("QRBN".contains(_)) then ??? // promotionCheck() - only want it throwing false if invalid
+      // confirm that 1) captureMove OR standardMove is valid, 2) move.end.rank = A | H
     else if move.isCapture then captureMove(move, board)
     else standardMove(move, board)
     end if
@@ -41,20 +42,37 @@ class Pawn protected (color: Color) extends Piece(color):
   override def captureMove(move: Move, board: Board): Boolean =
     board.getPieceAt(move.end) match
       case Some(piece) if move.color == piece.color => false
+      case None if move.isEnPassant => enPassantCheck(move, board)
       case None => false
-      case _ => // proceed
+      case _ => pawnCaptureMoveCheck(move)
+  end captureMove
 
-    if move.isEnPassant then ??? // NEED TO IMPLEMENT
-    end if
-        
-    move.color match // need to take a look at - Postiion does not have a .equals()
+  def enPassantCheck(move: Move, board: Board): Boolean =
+    val capturedPawnPosition = move.color match
+      case White => move.end.shift(0, -1)
+      case Black => move.end.shift(0, 1)
+
+    val validCapturePosition = move.color match
+      case White => capturedPawnPosition.rank == 5
+      case Black => capturedPawnPosition.rank == 4
+
+    board.getPieceAt(capturedPawnPosition) match
+      case Some(pawn: Pawn) if pawn.color != move.color => 
+        if !validCapturePosition then false
+        else pawnCaptureMoveCheck(move)
+        end if
+      case _ => false
+  end enPassantCheck
+
+  def pawnCaptureMoveCheck(move: Move): Boolean =
+    move.color match
       case White =>
         move.end == move.start.shift(1, -1) ||
         move.end == move.start.shift(1, 1)
-      case Black => 
+      case Black =>
         move.end == move.start.shift(-1, -1) ||
         move.end == move.start.shift(-1, 1)
-  end captureMove
+  end pawnCaptureMoveCheck
 
   override def standardMove(move: Move, board: Board): Boolean =
     if board.getPieceAt(move.end) != None then false else ()

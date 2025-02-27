@@ -20,7 +20,6 @@ import edu.uic.cs474.spring25.homework2.pieces.*
   * a castle move, and then handle the rook according to the isCastle parameter.
   */
 case class Move(
-    piece: Piece,
     start: Position,
     end: Position,
     color: Color,

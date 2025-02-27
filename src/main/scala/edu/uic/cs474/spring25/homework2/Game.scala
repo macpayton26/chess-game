@@ -15,7 +15,7 @@ import board.*
 import pieces.*
 
 object MoveParser:
-  //(piece)(starting space)(move type)(ending space)(additional)
+  //((piece)(starting space)(move type)(ending space)(additional)) OR (castle)
     // piece = ([KQRBN])?
     // starting space = ([a-h])([1-8])
     // move type = (-|x)
@@ -23,7 +23,8 @@ object MoveParser:
     // additional
       // promotion = ([QRBN])?
       // en passant = ([e.p.])?
-  val inputPattern = """([KQBNR])?([a-h])([1-8])(-|x)([a-h])([1-8])((?:[QBNR])|(?:e\.p\.))?""".r
+    // castling = (O-O|O-O-O)
+  val inputPattern = """([KQBNR])?([a-h])([1-8])(-|x)([a-h])([1-8])((?:[QBNR])|(?:e\.p\.))?|0-0|0-0-0""".r
 
   /** Parse the input. Return either a move if the parse was successful, or None
     * if the move could not be parsed.
@@ -57,7 +58,14 @@ object MoveParser:
           case "N" => Some('N')
           case "R" => Some('R')
           case _ => None
-        Some(Move(pieceType, start, end, currentColor, isCapture, isEnPassant, promotion = promotion))
+        Some(Move(start, end, currentColor, isCapture, false, isEnPassant, promotion = promotion))
+      case "0-0" =>
+        Some(Move(Position('e', 1), Position('g', 1), currentColor, false, true, false, None)) // declare a castleMove method? class?
+      case "0-0-0" =>
+        Some(Move(Position('e', 1), Position('c', 1), currentColor, false, true, false, None))
+      case _ =>
+        println(s"Invalid move format: $input")
+        None
   end parse
 end MoveParser
 
