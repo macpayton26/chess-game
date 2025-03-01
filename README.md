@@ -155,7 +155,12 @@ The scope of this homework is quite a bit larger than Homework 1. Therefore, I r
            - Added Regex inputPattern to Game.scala
            - Added piece: Piece as a field for Move
 
-2025.02.26 - Removed piece: Piece field from Move - it was giving me an unintended error, and I feel I can utilize pieces elsewhere.
+2025.02.27 - Removed piece: Piece field from Move - it was giving me an unintended error, and I feel I can utilize pieces elsewhere.
            - Added castle moves to parser
            - Implemented Pawn.enPassantCheck()
            - Thought through logic of Pawn.promotionCheck()
+
+2025.02.28 - Implemented Pawn.promotionCheck()
+           - Implemented King.castleMove()
+           - Implemented Rook.castleMove()
+           - Began implementation of King.isInCheck()

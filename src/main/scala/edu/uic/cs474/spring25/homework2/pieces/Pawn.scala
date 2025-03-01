@@ -24,21 +24,54 @@ class Pawn protected (color: Color) extends Piece(color):
     case White => s"${whiteBackground}${blackText}p${reset}" //"♙"
     case Black => "p" //"♟"
 
+  //////////////////////////////////////////////////////////////////////
+  // isValidMove(): Confirms the move is valid for this piece.
+  //////////////////////////////////////////////////////////////////////
   override def isValidMove(move: Move, board: Board): Boolean = 
     if !move.start.isValid || !move.end.isValid then false
     else if invalidPropertiesCheck(move) then false
-    else if move.promotion.exists("QRBN".contains(_)) then ??? // promotionCheck() - only want it throwing false if invalid
-      // confirm that 1) captureMove OR standardMove is valid, 2) move.end.rank = A | H
+    else if move.promotion.exists(_ => true) then promotionCheck(move, board)
     else if move.isCapture then captureMove(move, board)
     else standardMove(move, board)
     end if
   end isValidMove
 
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+  // invalidPropertiesCheck(): Confirms the move was not declared with any invalid properties for this piece.
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   override def invalidPropertiesCheck(move: Move): Boolean =
     move.isCastle
     // InvalidPropertiesError: "Pawns may not castle."
   end invalidPropertiesCheck
 
+  //////////////////////////////////////////////////////////////////////////////////
+  // promotionCheck(): Confirms the move is a valid promotion declaration.
+  //////////////////////////////////////////////////////////////////////////////////
+  def promotionCheck(move: Move, board: Board): Boolean =
+    val validPromotion: Boolean = 
+      move.promotion match
+        case Some(p) if "QRBN".contains(p) => true
+        case Some(_) => false
+        case None => false // No promotion was declared, so it is invalid.
+      end match
+    
+    val validMove = 
+      if move.isCapture then captureMove(move, board)
+      else standardMove(move, board)
+      end if
+    
+    val validEnd = 
+      move.color match
+        case White => move.end.rank == 8
+        case Black => move.end.rank == 1
+      end match
+
+    validPromotion && validMove && validEnd
+  end promotionCheck
+
+  ////////////////////////////////////////////////////////////////////////////////
+  // captureMove(): Confirms the move is a valid capture for this piece.
+  ////////////////////////////////////////////////////////////////////////////////
   override def captureMove(move: Move, board: Board): Boolean =
     board.getPieceAt(move.end) match
       case Some(piece) if move.color == piece.color => false
@@ -53,8 +86,8 @@ class Pawn protected (color: Color) extends Piece(color):
       case Black => move.end.shift(0, 1)
 
     val validCapturePosition = move.color match
-      case White => capturedPawnPosition.rank == 5
-      case Black => capturedPawnPosition.rank == 4
+      case White => capturedPawnPosition.rank == 5 // a black pawn being captured en passant by a white pawn will be at rank 5
+      case Black => capturedPawnPosition.rank == 4 // a white pawn being captured en passant by a black pawn will be at rank 4
 
     board.getPieceAt(capturedPawnPosition) match
       case Some(pawn: Pawn) if pawn.color != move.color => 
@@ -74,6 +107,9 @@ class Pawn protected (color: Color) extends Piece(color):
         move.end == move.start.shift(-1, 1)
   end pawnCaptureMoveCheck
 
+  /////////////////////////////////////////////////////////////////////////////////////////////////////
+  // standardMove(): Confirms the move is a valid standard (non-capture) move for this piece.
+  /////////////////////////////////////////////////////////////////////////////////////////////////////
   override def standardMove(move: Move, board: Board): Boolean =
     if board.getPieceAt(move.end) != None then false else ()
 
@@ -92,16 +128,6 @@ class Pawn protected (color: Color) extends Piece(color):
           (move.end == move.start.shift(-2, 0)&& move.isPathClear(board))
     end if
   end standardMove
-
-/*   private def promotionCheck(move: Move): Boolean = 
-    val valid = false
-    
-    move.promotion match
-      case Some('Q') =>
-      case Some('B') =>
-      case Some('N') 
-
-    valid */
 end Pawn
 
 object Pawn extends HasStartingPosition:

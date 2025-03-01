@@ -35,6 +35,21 @@ class Board private (
   def makeMove(move: Move): Either[Board, ChessException] =
     ???
 
+  // Returns a list of pieces and their positions on the board
+  def pieces: Map[Position, Piece] = 
+    grid.positions.flatMap {
+      case (position, Some(piece)) => Some(position -> piece)
+      case _ => None
+    }.toMap
+    // for ('a' to 'h').flatMap { file =>
+    //   (1 to 8).map { rank => 
+    //     getPieceAt(Position(file, rank)) match
+    //       case Some(piece) => Some(Position(file, rank) -> piece)
+    //       case None => None
+    //  }.toMap
+  end pieces
+
+  // Returns the piece at the given position
   def getPieceAt(position: Position): Option[Piece] =
     if position.isValid then 
       grid.getPieceAt(position)

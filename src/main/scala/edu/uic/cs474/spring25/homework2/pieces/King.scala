@@ -27,7 +27,21 @@ class King protected (color: Color) extends Piece(color):
     ////////////////////////////////////////////////
 
     // Confirms that the pieces are in the correct place for castling
-    def castleMove(): Boolean = ???
+    def castleMove(): Boolean = 
+      val kingSideCastle =
+        move.color match
+          case White => move.start == Position('e', 1) && move.end == Position('g', 1)
+          case Black => move.start == Position('e', 8) && move.end == Position('g', 8)
+        end match
+
+      val queenSideCastle =
+        move.color match
+          case White => move.start == Position('e', 1) && move.end == Position('c', 1)
+          case Black => move.start == Position('e', 8) && move.end == Position('c', 8)
+
+      // Is the castling move declared properly and is there nothing at the end?
+      (kingSideCastle || queenSideCastle) && (board.getPieceAt(move.end) == None)
+    end castleMove
 
     // Confirms that the declared move is valid for the piece (King)
     def kingMoveCheck(): Boolean =
