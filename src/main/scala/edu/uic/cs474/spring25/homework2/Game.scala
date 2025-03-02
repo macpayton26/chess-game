@@ -78,6 +78,14 @@ trait Game:
   def start(): Unit =
     while !board.isGameOver do
       println(board.show)
+      // if captureList is not empty, print the captured pieces
+      if White.captureList.nonEmpty then
+        println(s"White captured: ${White.captureList.mkString(", ")}")
+        println("--------------------")
+      if Black.captureList.nonEmpty then
+        println(s"Black captured: ${Black.captureList.mkString(", ")}")
+        println("--------------------")
+
       println(s"Current turn: ${currentColor}")
       println(
         "Enter your move in long algebraic notation (or type 'resign' to quit):"

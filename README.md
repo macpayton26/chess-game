@@ -182,3 +182,5 @@ The scope of this homework is quite a bit larger than Homework 1. Therefore, I r
                   - check for checkmate after every move
                   - pawn promotion
            - Added TODO to each file
+           - Progress on Board.makeMove(): have finished implementation of everything listed above
+              - Need to implement King.isInCheckmate()

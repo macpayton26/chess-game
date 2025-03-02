@@ -39,28 +39,16 @@ final class Rook private (color: Color) extends Piece(color):
       move.start.rank == move.end.rank
     end rookMoveCheck
 
-    def castleMove(): Boolean =
-      val kingSideCastle =
-        move.color match
-          case White => move.start == Position('h', 1) && move.end == Position('f', 1)
-          case Black => move.start == Position('h', 8) && move.end == Position('f', 8)
-        end match
-
-      val queenSideCastle =
-        move.color match
-          case White => move.start == Position('a', 1) && move.end == Position('d', 1)
-          case Black => move.start == Position('a', 8) && move.end == Position('d', 8)
-
-      (kingSideCastle || queenSideCastle) && (board.getPieceAt(move.end) == None)
-    end castleMove
-
+    // Only need to check castling in King.scala - we'll move the King and then place the Rook
+    // def castleMove(): Boolean =
+    // end castleMove
+ 
     //////////////////////////////////////////
     // Rook.isValidMove method logic
     //////////////////////////////////////////
 
     if invalidPropertiesCheck(move) then false
     else if !rookMoveCheck() then false
-    else if move.isCastle then castleMove()
     else if move.isCapture then captureMove(move, board)
     else standardMove(move, board)
     end if

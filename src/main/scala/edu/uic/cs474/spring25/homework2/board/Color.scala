@@ -12,6 +12,8 @@
   */
 package edu.uic.cs474.spring25.homework2.board
 
+import edu.uic.cs474.spring25.homework2.pieces.Piece
+
 ///////////////////////////
 // TODO
 // - Color.equals()
@@ -19,6 +21,8 @@ package edu.uic.cs474.spring25.homework2.board
 ///////////////////////////
 
 // colors for the pieces
-sealed trait Color
+sealed trait Color:
+  val captureList: List[Piece] = List()
+
 case object White extends Color
 case object Black extends Color

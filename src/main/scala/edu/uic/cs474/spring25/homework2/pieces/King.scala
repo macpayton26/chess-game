@@ -35,18 +35,24 @@ class King protected (color: Color) extends Piece(color):
     // King.isValidMove() helper functions
     ////////////////////////////////////////////////
 
-    // Confirms that the pieces are in the correct place for castling
+    // Confirms that the King is in the correct place for castling
     def castleMove(): Boolean = 
-      val kingSideCastle =
-        move.color match
-          case White => move.start == Position('e', 1) && move.end == Position('g', 1)
-          case Black => move.start == Position('e', 8) && move.end == Position('g', 8)
-        end match
+      val kingSideCastle: Boolean =
+        val rank = move.color match
+          case White => 1
+          case Black => 8
+        (move.start == Position('e', rank) && move.end == Position('g', rank)) && // confirms King is in right place 
+        (board.getPieceAt(Position('h', rank)).exists(_.isInstanceOf[Rook]) && // confirms Rook is in right place
+        (board.getPieceAt(Position('f', rank)) == None)) // confirms rook's square is empty
 
-      val queenSideCastle =
-        move.color match
-          case White => move.start == Position('e', 1) && move.end == Position('c', 1)
-          case Black => move.start == Position('e', 8) && move.end == Position('c', 8)
+      val queenSideCastle: Boolean =
+        val rank = move.color match
+          case White => 1
+          case Black => 8
+        (move.start == Position('e', rank) && move.end == Position('c', rank)) && // confirms King is in right place 
+        (board.getPieceAt(Position('a', rank)).exists(_.isInstanceOf[Rook]) && // confirms Rook is in right place
+        (board.getPieceAt(Position('d', rank)) == None) && // confirms rook's end square is empty
+        (board.getPieceAt(Position('b', rank)) == None)) // confirms rook's path is empty
 
       // Is the castling move declared properly and is there nothing at the end?
       (kingSideCastle || queenSideCastle) && (board.getPieceAt(move.end) == None)

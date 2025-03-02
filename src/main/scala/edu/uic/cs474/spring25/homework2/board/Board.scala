@@ -13,13 +13,8 @@
 
 //////////////////////////
 // TODO
-// - handle Pawn.hasMoved
-// - handle capture moves
-// - handle castling moves
 // - access modifers
-// - check for checkmate after every move - if yes, then gameOver = true
 // - comments
-// - pawnPromotion
 //////////////////////////
 
 package edu.uic.cs474.spring25.homework2
@@ -46,18 +41,50 @@ class Board private (
   def makeMove(move: Move): Either[Board, ChessException] =
     val pieceOpt = getPieceAt(move.start)
 
+    // re: isValidMove exception handling:
+    // break isValidMove into a try/catch block
+    // if caught, right(ex)
+
     pieceOpt match
-      case Some(piece) if piece.color == move.color && piece.isValidMove(move, this) =>
+      case Some(piece) if piece.color == move.color && piece.isValidMove(move, this) => 
           val newBoard = updateBoard(move, piece)
 
+          val capturedPiece = 
+            if move.isCapture then
+              newBoard.getPieceAt(move.end).getOrElse(Right(new InvalidMoveError("Invalid capture move")))
+            else
+              None
+
           // Check if the move would put currentColor's king in check
-          val currentColorKing = newBoard.pieces.find { 
+          val currentColorKing: Piece = newBoard.pieces.find { 
             case (_, piece) => piece.isInstanceOf[King] && piece.color == move.color 
           }.map(_._2).getOrElse(throw KingMissingError(s"${move.color} king is missing"))
-          val currentColorKingPosition = newBoard.pieces.find { 
+          val currentColorKingPosition: Position = newBoard.pieces.find { 
             case (_, piece) => piece.isInstanceOf[King] && piece.color == move.color 
           }.map(_._1).getOrElse(throw KingMissingError(s"${move.color} king is missing"))
           if !currentColorKing.asInstanceOf[King].isInCheck(currentColorKingPosition, newBoard) then
+            // The move is valid; if the piece is a pawn and it hasn't moved, mark it as having moved.
+            if piece.isInstanceOf[Pawn] && piece.asInstanceOf[Pawn].hasMoved == false then
+              piece.asInstanceOf[Pawn].hasMoved = true
+
+            // If a capture move, add the captured piece to currentColor's captureList
+            if move.isCapture then
+              move.color.captureList :+ capturedPiece
+
+            // If the move results in a checkmate, set isGameOver to true
+            val opponentColor = if move.color == White then Black else White
+            val opponentKing = newBoard.pieces.find { 
+              case (_, piece) => piece.isInstanceOf[King] && piece.color == opponentColor 
+            }.map(_._2).getOrElse(throw KingMissingError(s"${opponentColor} king is missing"))
+            val opponentKingPosition: Position = newBoard.pieces.find { 
+              case (_, piece) => piece.isInstanceOf[King] && piece.color == opponentColor 
+            }.map(_._1).get // redundant: .getOrElse(throw KingMissingError(s"${opponentColor} king is missing"))
+
+            if opponentKing.asInstanceOf[King].isInCheckmate(newBoard) then
+              println(s"${move.color} wins!")
+              newBoard.isGameOver = true
+            else if(opponentKing.asInstanceOf[King].isInCheck(opponentKingPosition, newBoard)) then
+              println(s"${move.color} puts ${opponentColor} in check!")
             Left(newBoard)
           else
             Right(new InvalidMoveError("The move puts your king in check."))
@@ -69,8 +96,32 @@ class Board private (
   end makeMove
   
   def updateBoard(move: Move, movingPiece: Piece): Board = 
-    val newGrid = grid.withoutPieceAt(move.start).withPieceAt(movingPiece, move.end)
+    var newGrid = grid.withoutPieceAt(move.start) // Going to build iteratively - lots of branches
+    // If the move is a capture move, remove the captured piece
+    if move.isCapture then 
+      newGrid = newGrid.withoutPieceAt(move.end)    
+
+    newGrid = newGrid.withPieceAt(movingPiece, move.end)
+    // If the move is a pawn promotion, replace the pawn with the promoted piece
+    if move.promotion.isDefined then
+      val promotedPiece = move.promotion.get match
+        case 'Q' => Queen(movingPiece.color)
+        case 'R' => Rook(movingPiece.color)
+        case 'B' => Bishop(movingPiece.color)
+        case 'N' => Knight(movingPiece.color)
+        case _   => throw new InvalidMoveError("Invalid promotion piece declared.")
+      newGrid = newGrid.withoutPieceAt(move.end).withPieceAt(promotedPiece, move.end)
+
+    // If the move is a castling move, move the rook to the appropriate position
+    if move.isCastle then
+      move.end.file match
+        case 'g' => // Kingside castling 
+          newGrid = newGrid.withoutPieceAt(Position('h', move.end.rank)).withPieceAt(Rook(movingPiece.color), Position('f', move.end.rank))
+        case 'c' => // Queenside castling
+          newGrid = newGrid.withoutPieceAt(Position('a', move.end.rank)).withPieceAt(Rook(movingPiece.color), Position('d', move.end.rank))
+
     new Board(newGrid)
+  end updateBoard
 
   // Returns a map of positions on the board and, if there is a piece at that position, the piece.
   def pieces: Map[Position, Piece] = 
@@ -117,18 +168,19 @@ object Board:
         )
         val colors = List(White, Black)
 
-        colors.foldLeft(GridManager.Grid()) { (grid, color) =>
+        colors.foldLeft(GridManager.Grid()) ( (grid, color) =>
           pieces.foldLeft(grid) { (currentGrid, pieceTuple) =>
             val (pieceCompanion, createPiece) = pieceTuple
             pieceCompanion.getStartingPositions(color) match
-              case positions: Seq[Position] =>
-                positions.foldLeft(currentGrid) { (g, position) =>
+              case positions: Seq[_] if positions.forall(_.isInstanceOf[Position]) =>
+                positions.asInstanceOf[Seq[Position]].foldLeft(currentGrid) { (g, position) =>
                     g.withPieceAt(createPiece(color), position)
                 }
               case position: Position =>
                 currentGrid.withPieceAt(createPiece(color), position)
+              case _ => currentGrid // if there's an error, just return the current grid
           }
-        }
+        )
     new Board(startingGrid)
   end apply
 
