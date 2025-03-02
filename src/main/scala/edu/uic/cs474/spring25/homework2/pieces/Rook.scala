@@ -51,8 +51,7 @@ final class Rook private (color: Color) extends Piece(color):
     // Rook.isValidMove method logic
     //////////////////////////////////////////
 
-    if !move.start.isValid || !move.end.isValid then false
-    else if invalidPropertiesCheck(move) then false
+    if invalidPropertiesCheck(move) then false
     else if !rookMoveCheck() then false
     else if move.isCastle then castleMove()
     else if move.isCapture then captureMove(move, board)
@@ -60,6 +59,9 @@ final class Rook private (color: Color) extends Piece(color):
     end if
   end isValidMove
 
+  //////////////////////////////////////////////////
+  // Piece.scala required helper functions
+  //////////////////////////////////////////////////
   override def invalidPropertiesCheck(move: Move): Boolean = 
     move.isEnPassant || move.promotion != None
   end invalidPropertiesCheck

@@ -38,3 +38,8 @@ final case class InvalidPropertiesError(
   message: String = "The move declared invalid properties of the piece you're moving.",
   cause: Throwable = null
 ) extends ChessException(message, cause)
+
+final case class KingMissingError(
+  message: String = "The king is missing from the board.",
+  cause: Throwable = null
+) extends ChessException(message, cause)

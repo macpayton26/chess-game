@@ -12,19 +12,11 @@
   */
 package edu.uic.cs474.spring25.homework2
 import board.*
-import pieces.*
+//import pieces.*
 
 object MoveParser:
-  //((piece)(starting space)(move type)(ending space)(additional)) OR (castle)
-    // piece = ([KQRBN])?
-    // starting space = ([a-h])([1-8])
-    // move type = (-|x)
-    // ending space = ([a-h])([1-8])
-    // additional
-      // promotion = ([QRBN])?
-      // en passant = ([e.p.])?
-    // castling = (O-O|O-O-O)
   val inputPattern = """([KQBNR])?([a-h])([1-8])(-|x)([a-h])([1-8])((?:[QBNR])|(?:e\.p\.))?|0-0|0-0-0""".r
+  var pieceType: String = ""
 
   /** Parse the input. Return either a move if the parse was successful, or None
     * if the move could not be parsed.
@@ -40,14 +32,18 @@ object MoveParser:
     */
   def parse(input: String, currentColor: Color): Option[Move] = 
     input match
+      case "0-0" =>
+        currentColor match
+          case White => Some(Move(Position('e', 1), Position('g', 1), currentColor, false, true, false, None))
+          case Black => Some(Move(Position('e', 8), Position('g', 8), currentColor, false, true, false, None))
+      case "0-0-0" =>
+        currentColor match
+          case White => Some(Move(Position('e', 1), Position('c', 1), currentColor, false, true, false, None))
+          case Black => Some(Move(Position('e', 8), Position('c', 8), currentColor, false, true, false, None))
       case inputPattern(piece, startFile, startRank, moveType, endFile, endRank, additional) =>
-        val pieceType = piece match
-          case "K" => King    // Error: this is attempting to create a new instance of the piece,
-          case "Q" => Queen   // which is of type HasStatingPosition. I want to return the current
-          case "B" => Bishop  // instance of the piece, not create a new one.
-          case "N" => Knight
-          case "R" => Rook
-          case _ => Pawn
+        pieceType = piece match
+          case p if "KQBNR".contains(p) => piece
+          case _ => "p"
         val start = Position(startFile.head, startRank.toInt)
         val end = Position(endFile.head, endRank.toInt)
         val isCapture = moveType == "x"
@@ -59,10 +55,6 @@ object MoveParser:
           case "R" => Some('R')
           case _ => None
         Some(Move(start, end, currentColor, isCapture, false, isEnPassant, promotion = promotion))
-      case "0-0" =>
-        Some(Move(Position('e', 1), Position('g', 1), currentColor, false, true, false, None)) // declare a castleMove method? class?
-      case "0-0-0" =>
-        Some(Move(Position('e', 1), Position('c', 1), currentColor, false, true, false, None))
       case _ =>
         println(s"Invalid move format: $input")
         None

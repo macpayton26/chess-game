@@ -36,8 +36,7 @@ class Bishop protected (color: Color) extends Piece(color):
     // Bishop.isValidMove() method implementation
     ///////////////////////////////////////////////////////
 
-    if !move.start.isValid || !move.end.isValid then false
-    else if invalidPropertiesCheck(move) then false
+    if invalidPropertiesCheck(move) then false
     else if !bishopMoveCheck() then false
     else if move.isCapture then captureMove(move, board)
     else standardMove(move, board)

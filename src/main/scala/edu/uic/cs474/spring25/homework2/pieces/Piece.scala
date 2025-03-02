@@ -37,6 +37,13 @@ trait Piece(val color: Color):
   protected def invalidPropertiesCheck(move: Move): Boolean
   protected def captureMove(move: Move, board: Board): Boolean
   protected def standardMove(move: Move, board: Board): Boolean
+
+  // Obvious issue: two pieces of the same color and type are considered equal; Pawn(a2) == Pawn(a3)
+  override def equals(obj: Any): Boolean = 
+    obj match
+      case piece: Piece => this.color == piece.color && this.symbol == piece.symbol
+      case _ => false
+  end equals
 end Piece
 
 /** Provides a `getStartingPositions` method to ease initial board construction.

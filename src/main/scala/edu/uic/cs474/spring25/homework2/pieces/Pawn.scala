@@ -28,8 +28,7 @@ class Pawn protected (color: Color) extends Piece(color):
   // isValidMove(): Confirms the move is valid for this piece.
   //////////////////////////////////////////////////////////////////////
   override def isValidMove(move: Move, board: Board): Boolean = 
-    if !move.start.isValid || !move.end.isValid then false
-    else if invalidPropertiesCheck(move) then false
+    if invalidPropertiesCheck(move) then false
     else if move.promotion.exists(_ => true) then promotionCheck(move, board)
     else if move.isCapture then captureMove(move, board)
     else standardMove(move, board)

@@ -14,6 +14,7 @@ package edu.uic.cs474.spring25.homework2
 package pieces
 
 import board.*
+import exceptions.KingMissingError
 
 class King protected (color: Color) extends Piece(color):
   override def symbol: String = color match
@@ -64,8 +65,7 @@ class King protected (color: Color) extends Piece(color):
     // King.isValidMove method logic
     //////////////////////////////////////////
 
-    if !move.start.isValid || !move.end.isValid then false
-    else if invalidPropertiesCheck(move) then false
+    if invalidPropertiesCheck(move) then false
     else if move.isCastle then castleMove()
     else if !kingMoveCheck() then false
     else if move.isCapture then captureMove(move, board)
@@ -83,7 +83,7 @@ class King protected (color: Color) extends Piece(color):
     board.getPieceAt(move.end) match
       case Some(piece) if move.color == piece.color => false 
       case None => false
-      case _ => !this.isInCheck(board) 
+      case _ => !this.isInCheck(move.end, board) 
         // need to check for move.end
         // if King@move.end -> isInCheck() = true, return false;
         // if King@move.end -> isInCheck() = false, return true;
@@ -93,12 +93,28 @@ class King protected (color: Color) extends Piece(color):
   override def standardMove(move: Move, board: Board): Boolean = 
     board.getPieceAt(move.end) match
       case Some(piece) => false
-      case None => !this.isInCheck(board)
+      case None => !this.isInCheck(move.end, board)
   end standardMove
 
-  final def isInCheck(board: Board): Boolean                  = ???
+  final def isInCheck(kingPosition: Position, board: Board): Boolean =
+/*     // Find the king's current position
+    val kingPosition = board.pieces.find { case (_, piece) => piece == this }.map(_._1).getOrElse(
+      throw new KingMissingError(s"${this.color} King is missing")
+    )
+ */
+    // Check if any opponent piece can attack the king's position
+    board.pieces.exists { 
+      case (pos, piece) if piece.color != this.color =>
+        piece.isValidMove(Move(pos, kingPosition, piece.color, isCapture = true), board)
+      case _ => false
+    }
+  end isInCheck
+
   final def isInCheckmate(board: Board): Boolean =
-    assert(this.isInCheck(board))
+    val kingPosition = board.pieces.find { case (_, piece) => piece == this }.map(_._1).getOrElse(
+      throw new KingMissingError(s"${this.color} King is missing")
+    )
+    assert(this.isInCheck(kingPosition, board))
     ???
 end King
 

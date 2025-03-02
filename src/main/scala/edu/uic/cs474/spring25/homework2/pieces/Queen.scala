@@ -43,8 +43,7 @@ final class Queen private (color: Color) extends Piece(color):
     // Queen.isValidMove() method logic
     /////////////////////////////////////////////
 
-    if !move.start.isValid || !move.end.isValid then false
-    else if invalidPropertiesCheck(move) then false
+    if invalidPropertiesCheck(move) then false
     else if !queenMoveCheck() then false
     else if move.isCapture then captureMove(move, board)
     else standardMove(move, board)

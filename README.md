@@ -164,3 +164,12 @@ The scope of this homework is quite a bit larger than Homework 1. Therefore, I r
            - Implemented King.castleMove()
            - Implemented Rook.castleMove()
            - Began implementation of King.isInCheck()
+
+2025.03.01 - Refactored ChessTests.scala #1
+              - Changed Position.isValid() to private
+              - Required removing Move.start.isValid and Move.end.isValid calls from each piece
+                - Redundant anyway
+           - Implemented parsing tests in ChessTests.scala
+           - Implemented Piece.equals()
+           - Implemented initialization tests in ChessTests.scala
+           - Began Board.makeMove()

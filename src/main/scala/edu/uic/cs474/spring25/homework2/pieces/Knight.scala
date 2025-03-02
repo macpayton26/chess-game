@@ -38,8 +38,7 @@ final class Knight private (color: Color) extends Piece(color):
     // Knight.isValid() method implementation
     ///////////////////////////////////////////////////
 
-    if !move.start.isValid || !move.end.isValid then false
-    else if invalidPropertiesCheck(move) then false
+    if invalidPropertiesCheck(move) then false
     else if !knightMoveCheck() then false
     else if move.isCapture then captureMove(move, board)
     else standardMove(move, board)

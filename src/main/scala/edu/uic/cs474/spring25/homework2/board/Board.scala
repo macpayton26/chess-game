@@ -17,7 +17,7 @@ import exceptions.ChessException
 import util.Show
 import pieces.*
 import GridManager.*
-import edu.uic.cs474.spring25.homework2.exceptions.InvalidPositionError
+//import edu.uic.cs474.spring25.homework2.exceptions.InvalidPositionError
 
 // the Board class represents the game state (an 8x8 grid) and implements move execution and rendering
 class Board private (
@@ -33,28 +33,38 @@ class Board private (
     *   Exception.
     */
   def makeMove(move: Move): Either[Board, ChessException] =
-    ???
+    val pieceOpt = getPieceAt(move.start)
 
-  // Returns a list of pieces and their positions on the board
+    pieceOpt match
+      case Some(piece) if piece.color == move.color && piece.isValidMove(move, this) =>
+          val newBoard = updateBoard(move)
+          val currentColorKingPosition = board.pieces.find { case (_, piece) => piece.isInstanceOf[King] && piece.color == move.color }.map(_._1).getOrElse(throw KingMissingError())
+          if !King.isInCheck(currentColorKingPosition, newBoard) then
+            Left(newBoard)
+          else
+            Right(new InvalidMoveError("The move puts your king in check."))
+      case  Some(_) => 
+        Right(new InvalidMoveError("The move is invalid for the piece you're trying to move."))
+      case None => 
+        Right(new InvalidMoveError("There's no piece at the starting position."))
+    end match
+  end makeMove
+  
+  def updateBoard(move: Move): Board = ???
+
+  // Returns a map of positions on the board and, if there is a piece at that position, the piece.
   def pieces: Map[Position, Piece] = 
-    grid.positions.flatMap {
-      case (position, Some(piece)) => Some(position -> piece)
-      case _ => None
-    }.toMap
-    // for ('a' to 'h').flatMap { file =>
-    //   (1 to 8).map { rank => 
-    //     getPieceAt(Position(file, rank)) match
-    //       case Some(piece) => Some(Position(file, rank) -> piece)
-    //       case None => None
-    //  }.toMap
+    (for {
+      file <- 'a' to 'h'
+      rank <- 1 to 8
+      pieceOpt = grid.getPieceAt(Position(file, rank))
+      piece <- pieceOpt
+    } yield (Position(file, rank), piece)).toMap
   end pieces
 
   // Returns the piece at the given position
   def getPieceAt(position: Position): Option[Piece] =
-    if position.isValid then 
-      grid.getPieceAt(position)
-    else
-      throw InvalidPositionError()
+    grid.getPieceAt(position)
   
   /** May be useful if you want to render the board differently depending on
     * whether the game is over or not.

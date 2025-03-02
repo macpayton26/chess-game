@@ -13,7 +13,9 @@
 
 package edu.uic.cs474.spring25.homework2
 
-import edu.uic.cs474.spring25.homework2.board.{Black, Position, White}
+import edu.uic.cs474.spring25.homework2.board.{Black, Position, White, Board}
+import edu.uic.cs474.spring25.homework2.exceptions.InvalidPositionError
+import edu.uic.cs474.spring25.homework2.pieces.*
 import munit.FunSuite
 
 /** Hint: For many of these tests, it will likely be helpful to define a quick
@@ -21,11 +23,36 @@ import munit.FunSuite
   * and captures work as intended.
   */
 class ChessTests extends FunSuite:
+  /////////////////////////////////
+  // Initialization Tests
+  /////////////////////////////////
   test("Position validation"):
-    assert(Position('a', 1).isValid)
-    assert(!Position('i', 1).isValid)
-    assert(!Position('a', 9).isValid)
+    Position('a', 1)
+    intercept[InvalidPositionError](Position('i', 1))
+    intercept[InvalidPositionError](Position('a', 0))
 
+  test("Board is correctly initialized at the start of a game"):
+    val board = Board(false)
+
+    val expectedPositions = Map(
+      Position('a', 8) -> Rook(Black), Position('d', 8) -> Queen(Black), Position('g', 8) -> Knight(Black),
+      Position('b', 7) -> Pawn(Black), Position('e', 7) -> Pawn(Black), Position('h', 7) -> Pawn(Black),
+      Position('c', 2) -> Pawn(White), Position('f', 2) -> Pawn(White),
+      Position('c', 1) -> Bishop(White), Position('e', 1) -> King(White), Position('h', 1) -> Rook(White)
+    )
+
+    for ((position, piece) <- expectedPositions) {
+      assertEquals(board.getPieceAt(position), Some(piece))
+    }
+
+    // Check that all other positions are empty
+    for (file <- 'a' to 'h'; rank <- 3 to 6) {
+      assertEquals(board.getPieceAt(Position(file, rank)), None)
+    }
+
+  //////////////////////////
+  // Parsing Tests
+  //////////////////////////
   test("Parsing standard moves works."):
     val moveOpt = MoveParser.parse("e2-e4", White)
     assert(moveOpt.isDefined)
@@ -42,18 +69,68 @@ class ChessTests extends FunSuite:
     assertEquals(move.end, Position('f', 5))
     assert(move.isCapture)
 
-  test("Parsing castling works"):
-    ???
+  test("Parsing castling works."):
+    // Test kingside castling for White
+    val kingsideCastleWhiteOpt = MoveParser.parse("0-0", White)
+    assert(kingsideCastleWhiteOpt.isDefined)
+    val kingsideCastleWhite = kingsideCastleWhiteOpt.get
+    assertEquals(kingsideCastleWhite.start, Position('e', 1))
+    assertEquals(kingsideCastleWhite.end, Position('g', 1))
+    assert(kingsideCastleWhite.isCastle)
+    
+    // Test queenside castling for Black
+    val queensideCastleBlackOpt = MoveParser.parse("0-0-0", Black)
+    assert(queensideCastleBlackOpt.isDefined)
+    val queensideCastleBlack = queensideCastleBlackOpt.get
+    assertEquals(queensideCastleBlack.start, Position('e', 8))
+    assertEquals(queensideCastleBlack.end, Position('c', 8))
+    assert(queensideCastleBlack.isCastle)
 
   test("Parsing en passant works"):
-    ???
+    // Test white en passant move
+    val enPassantWhiteOpt = MoveParser.parse("e5xf6e.p.", White)
+    assert(enPassantWhiteOpt.isDefined)
+    val enPassantWhite = enPassantWhiteOpt.get
+    assertEquals(enPassantWhite.start, Position('e', 5))
+    assertEquals(enPassantWhite.end, Position('f', 6))
+    assert(enPassantWhite.isCapture)
+    assert(enPassantWhite.isEnPassant)
+
+    // Test black en passant move
+    val enPassantBlackOpt = MoveParser.parse("a4xb3e.p.", Black)
+    assert(enPassantBlackOpt.isDefined)
+    val enPassantBlack = enPassantBlackOpt.get
+    assertEquals(enPassantBlack.start, Position('a', 4))
+    assertEquals(enPassantBlack.end, Position('b', 3))
+    assert(enPassantBlack.isCapture)
+    assert(enPassantBlack.isEnPassant)
 
   test("Parsing promotions works"):
-    ???
+    // Test no promotion
+    val noPromotionOpt = MoveParser.parse("e7-e8", White)
+    assert(noPromotionOpt.isDefined)
+    val noPromotion = noPromotionOpt.get
+    assertEquals(noPromotion.start, Position('e', 7))
+    assertEquals(noPromotion.end, Position('e', 8))
+    assert(noPromotion.promotion.isEmpty)
 
-  test("Board is correctly initialized at the start of a game"):
-    ???
+    // Test white promotion to queen
+    val whitePromotionQueenOpt = MoveParser.parse("a7-a8Q", White)
+    assert(whitePromotionQueenOpt.isDefined)
+    val whitePromotionQueen = whitePromotionQueenOpt.get
+    assertEquals(whitePromotionQueen.start, Position('a', 7))
+    assertEquals(whitePromotionQueen.end, Position('a', 8))
+    assert(whitePromotionQueen.promotion.contains('Q'))
 
+    // Test black promotion to knight
+    val blackPromotionKnightOpt = MoveParser.parse("h2-h1N", Black)
+    assert(blackPromotionKnightOpt.isDefined)
+    val blackPromotionKnight = blackPromotionKnightOpt.get
+    assertEquals(blackPromotionKnight.start, Position('h', 2))
+    assertEquals(blackPromotionKnight.end, Position('h', 1))
+    assert(blackPromotionKnight.promotion.contains('N'))
+
+  // Pawn Movement Tests
   test("Pawns may move one or two spaces forward from their starting spaces."):
     ???
 
@@ -65,21 +142,21 @@ class ChessTests extends FunSuite:
 
   test("Pawns may *only* capture diagonally."):
     ???
-
+  //////////////////////////////////    
+  // Knight Movement Tests
+  //////////////////////////////////
   test("Knights move as expected."):
     ???
 
   test("Knights can jump over pieces."):
     ???
 
-  test("Kingside castle."):
-    ???
-
-  test("Queenside castle."):
-    ???
-
   test("*Only* knights can jump over pieces"):
     ???
+  
+  //////////////////////////////////////
+  // Additional Movement Tests
+  //////////////////////////////////////
 
   test("Bishops can move diagonally."):
     ???
@@ -102,6 +179,15 @@ class ChessTests extends FunSuite:
     "Creeper kings explode their surroundings when they make their " +
       "first capture, and then transform into a standard king."
   ):
+    ???
+
+  /////////////////////////////
+  // Castling Tests
+  /////////////////////////////
+  test("Kingside castle."):
+    ???
+
+  test("Queenside castle."):
     ???
 
   test("If a player is in check, the only legal moves take them out of check."):
