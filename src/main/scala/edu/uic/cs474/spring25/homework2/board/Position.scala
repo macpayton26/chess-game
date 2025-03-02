@@ -10,6 +10,12 @@
   * You are neither permitted to distribute this code to anyone outside of the
   * class nor to include this code in a public repository.
   */
+
+////////////////////////////  
+// TODO
+// - access modifiers?
+////////////////////////////
+
 package edu.uic.cs474.spring25.homework2.board
 
 import edu.uic.cs474.spring25.homework2.exceptions.InvalidPositionError

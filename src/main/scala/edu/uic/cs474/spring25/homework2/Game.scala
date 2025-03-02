@@ -10,6 +10,15 @@
   * You are neither permitted to distribute this code to anyone outside of the
   * class nor to include this code in a public repository.
   */
+
+////////////////////////////
+// TODO
+// - exception handling - what happens if the Board.makeMove() returns and exception?
+// - game loop: what happens if the user enters an invalid move?
+// - access modifiers
+// - comments
+////////////////////////////
+
 package edu.uic.cs474.spring25.homework2
 import board.*
 //import pieces.*
@@ -81,10 +90,10 @@ trait Game:
         case Some(move) =>
           board.makeMove(move) match
             case Left(b)   => this.board = b
-            case Right(ex) => ???
+            case Right(ex) => ??? // what happens if the user enters an invalid input?
           // switch turn after a valid move
           currentColor = if currentColor == White then Black else White
-        case None => ???
+        case None => ??? // what happens if the user enters an invalid move?
       end match
     end while
     println("Game over.")

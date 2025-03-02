@@ -10,11 +10,17 @@
   * You are neither permitted to distribute this code to anyone outside of the
   * class nor to include this code in a public repository.
   */
+
+////////////////////////////
+// TODO
+// - access modifiers
+// - comments
+////////////////////////////
+
 package edu.uic.cs474.spring25.homework2
 package pieces
 
 import board.*
-//import edu.uic.cs474.spring25.homework2.exceptions.InvalidCaptureError
 
 class Pawn protected (color: Color) extends Piece(color):
   var hasMoved = false // Mutable: will need to be changed to true once an instance of Pawn has moved.

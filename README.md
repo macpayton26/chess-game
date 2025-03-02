@@ -173,3 +173,12 @@ The scope of this homework is quite a bit larger than Homework 1. Therefore, I r
            - Implemented Piece.equals()
            - Implemented initialization tests in ChessTests.scala
            - Began Board.makeMove()
+
+2025.03.02 - Implemented simple Board.makeMove()
+              - Still need to:
+                  - handle Pawn.hasMoved
+                  - handle capture moves
+                  - handle castling moves
+                  - check for checkmate after every move
+                  - pawn promotion
+           - Added TODO to each file

@@ -10,14 +10,25 @@
   * You are neither permitted to distribute this code to anyone outside of the
   * class nor to include this code in a public repository.
   */
+
+//////////////////////////
+// TODO
+// - handle Pawn.hasMoved
+// - handle capture moves
+// - handle castling moves
+// - access modifers
+// - check for checkmate after every move - if yes, then gameOver = true
+// - comments
+// - pawnPromotion
+//////////////////////////
+
 package edu.uic.cs474.spring25.homework2
 package board
 
-import exceptions.ChessException
+import exceptions.{ChessException, InvalidMoveError, KingMissingError}
 import util.Show
 import pieces.*
 import GridManager.*
-//import edu.uic.cs474.spring25.homework2.exceptions.InvalidPositionError
 
 // the Board class represents the game state (an 8x8 grid) and implements move execution and rendering
 class Board private (
@@ -37,9 +48,16 @@ class Board private (
 
     pieceOpt match
       case Some(piece) if piece.color == move.color && piece.isValidMove(move, this) =>
-          val newBoard = updateBoard(move)
-          val currentColorKingPosition = board.pieces.find { case (_, piece) => piece.isInstanceOf[King] && piece.color == move.color }.map(_._1).getOrElse(throw KingMissingError())
-          if !King.isInCheck(currentColorKingPosition, newBoard) then
+          val newBoard = updateBoard(move, piece)
+
+          // Check if the move would put currentColor's king in check
+          val currentColorKing = newBoard.pieces.find { 
+            case (_, piece) => piece.isInstanceOf[King] && piece.color == move.color 
+          }.map(_._2).getOrElse(throw KingMissingError(s"${move.color} king is missing"))
+          val currentColorKingPosition = newBoard.pieces.find { 
+            case (_, piece) => piece.isInstanceOf[King] && piece.color == move.color 
+          }.map(_._1).getOrElse(throw KingMissingError(s"${move.color} king is missing"))
+          if !currentColorKing.asInstanceOf[King].isInCheck(currentColorKingPosition, newBoard) then
             Left(newBoard)
           else
             Right(new InvalidMoveError("The move puts your king in check."))
@@ -50,7 +68,9 @@ class Board private (
     end match
   end makeMove
   
-  def updateBoard(move: Move): Board = ???
+  def updateBoard(move: Move, movingPiece: Piece): Board = 
+    val newGrid = grid.withoutPieceAt(move.start).withPieceAt(movingPiece, move.end)
+    new Board(newGrid)
 
   // Returns a map of positions on the board and, if there is a piece at that position, the piece.
   def pieces: Map[Position, Piece] = 

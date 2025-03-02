@@ -12,6 +12,12 @@
   */
 package edu.uic.cs474.spring25.homework2.board
 
+///////////////////////////
+// TODO
+// - Color.equals()
+// - access modifiers?
+///////////////////////////
+
 // colors for the pieces
 sealed trait Color
 case object White extends Color

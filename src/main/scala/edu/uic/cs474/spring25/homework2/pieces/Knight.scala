@@ -10,6 +10,13 @@
   * You are neither permitted to distribute this code to anyone outside of the
   * class nor to include this code in a public repository.
   */
+
+////////////////////////////
+// TODO
+// - access modifiers
+// - comments
+////////////////////////////
+
 package edu.uic.cs474.spring25.homework2
 package pieces
 
@@ -66,7 +73,7 @@ final class Knight private (color: Color) extends Piece(color):
 end Knight
 
 object Knight extends HasStartingPosition:
-  def apply(color: Color): Knight                    = new Knight(color)
+  def apply(color: Color): Knight = new Knight(color)
   def getStartingPositions(color: Color): Position | Seq[Position] = 
     color match
       case White => Seq(

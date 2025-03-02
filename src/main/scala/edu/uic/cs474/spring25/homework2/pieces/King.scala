@@ -10,6 +10,14 @@
   * You are neither permitted to distribute this code to anyone outside of the
   * class nor to include this code in a public repository.
   */
+
+////////////////////////////  
+// TODO
+// - access modifiers
+// - comments
+// - isInCheckmate
+////////////////////////////
+
 package edu.uic.cs474.spring25.homework2
 package pieces
 
@@ -83,7 +91,7 @@ class King protected (color: Color) extends Piece(color):
     board.getPieceAt(move.end) match
       case Some(piece) if move.color == piece.color => false 
       case None => false
-      case _ => !this.isInCheck(move.end, board) 
+      case _ => !this.isInCheck(move.end, board) // since this is handled in Board.makeMove, do I need this here? 
         // need to check for move.end
         // if King@move.end -> isInCheck() = true, return false;
         // if King@move.end -> isInCheck() = false, return true;
@@ -97,11 +105,6 @@ class King protected (color: Color) extends Piece(color):
   end standardMove
 
   final def isInCheck(kingPosition: Position, board: Board): Boolean =
-/*     // Find the king's current position
-    val kingPosition = board.pieces.find { case (_, piece) => piece == this }.map(_._1).getOrElse(
-      throw new KingMissingError(s"${this.color} King is missing")
-    )
- */
     // Check if any opponent piece can attack the king's position
     board.pieces.exists { 
       case (pos, piece) if piece.color != this.color =>
