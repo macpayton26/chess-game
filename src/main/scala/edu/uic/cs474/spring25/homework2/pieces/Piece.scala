@@ -44,6 +44,7 @@ trait Piece(val color: Color):
   protected def invalidPropertiesCheck(move: Move): Boolean
   protected def captureMove(move: Move, board: Board): Boolean
   protected def standardMove(move: Move, board: Board): Boolean
+  def legalMoves(position: Position, board: Board): Seq[Move] = Seq[Move]()
 
   // Obvious issue: two pieces of the same color and type are considered equal; Pawn(a2) == Pawn(a3)
   override def equals(obj: Any): Boolean = 

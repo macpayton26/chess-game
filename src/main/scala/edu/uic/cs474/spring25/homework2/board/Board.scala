@@ -59,10 +59,8 @@ class Board private (
           val currentColorKing: Piece = newBoard.pieces.find { 
             case (_, piece) => piece.isInstanceOf[King] && piece.color == move.color 
           }.map(_._2).getOrElse(throw KingMissingError(s"${move.color} king is missing"))
-          val currentColorKingPosition: Position = newBoard.pieces.find { 
-            case (_, piece) => piece.isInstanceOf[King] && piece.color == move.color 
-          }.map(_._1).getOrElse(throw KingMissingError(s"${move.color} king is missing"))
-          if !currentColorKing.asInstanceOf[King].isInCheck(currentColorKingPosition, newBoard) then
+
+          if !currentColorKing.asInstanceOf[King].isInCheck(newBoard) then
             // The move is valid; if the piece is a pawn and it hasn't moved, mark it as having moved.
             if piece.isInstanceOf[Pawn] && piece.asInstanceOf[Pawn].hasMoved == false then
               piece.asInstanceOf[Pawn].hasMoved = true
@@ -76,14 +74,11 @@ class Board private (
             val opponentKing = newBoard.pieces.find { 
               case (_, piece) => piece.isInstanceOf[King] && piece.color == opponentColor 
             }.map(_._2).getOrElse(throw KingMissingError(s"${opponentColor} king is missing"))
-            val opponentKingPosition: Position = newBoard.pieces.find { 
-              case (_, piece) => piece.isInstanceOf[King] && piece.color == opponentColor 
-            }.map(_._1).get // redundant: .getOrElse(throw KingMissingError(s"${opponentColor} king is missing"))
 
             if opponentKing.asInstanceOf[King].isInCheckmate(newBoard) then
               println(s"${move.color} wins!")
               newBoard.isGameOver = true
-            else if(opponentKing.asInstanceOf[King].isInCheck(opponentKingPosition, newBoard)) then
+            else if(opponentKing.asInstanceOf[King].isInCheck(newBoard)) then
               println(s"${move.color} puts ${opponentColor} in check!")
             Left(newBoard)
           else

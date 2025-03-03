@@ -184,3 +184,8 @@ The scope of this homework is quite a bit larger than Homework 1. Therefore, I r
            - Added TODO to each file
            - Progress on Board.makeMove(): have finished implementation of everything listed above
               - Need to implement King.isInCheckmate()
+           - finished implementing King.isInCheckmate()
+           - additional work on Board.makeMove()
+              - Confirmed that the piece declared in the move is at the start position
+           - Implemented Piece.validMove():
+              - Returns list of valid moves for a given piece.

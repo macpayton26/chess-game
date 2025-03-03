@@ -21,6 +21,7 @@ package edu.uic.cs474.spring25.homework2
 package pieces
 
 import board.*
+import exceptions.{InvalidPositionError}
 
 final class Knight private (color: Color) extends Piece(color):
   override def symbol: String = color match
@@ -69,6 +70,34 @@ final class Knight private (color: Color) extends Piece(color):
       case None => true // Knights' paths don't need to be checked
   end standardMove
 
+  override def legalMoves(position: Position, board: Board): Seq[Move] =
+    val directions = Seq(
+      (2, 1),   // 2 right, 1up
+      (2, -1),  // 2right, 1down
+      (-2, 1),  // 2left, 1up
+      (-2, -1), // 2left, 1down
+      (1, 2),   // 1right, 2up
+      (1, -2),  // 1right, 2down
+      (-1, 2),  // 1left, 2up
+      (-1, -2)  // 1left, 2down
+    )
+
+    val moves = for {
+      (fileStep, rankStep) <- directions
+      step = 1 // Maximum distance a Knight can move in one direction
+      
+      newPosition = try
+        Some(position.shift(rankStep * step, fileStep * step))
+      catch
+        case _: InvalidPositionError => None
+ 
+      if newPosition.isDefined
+      move = Move(position, newPosition.get, color, isCapture = board.getPieceAt(newPosition.get).isDefined)
+      if isValidMove(move, board)
+    } yield move
+
+    moves.toSeq
+  end legalMoves
 
 end Knight
 

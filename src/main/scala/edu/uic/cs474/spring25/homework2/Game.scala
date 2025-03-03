@@ -21,7 +21,7 @@
 
 package edu.uic.cs474.spring25.homework2
 import board.*
-//import pieces.*
+import pieces.Piece
 
 object MoveParser:
   val inputPattern = """([KQBNR])?([a-h])([1-8])(-|x)([a-h])([1-8])((?:[QBNR])|(?:e\.p\.))?|0-0|0-0-0""".r
@@ -39,7 +39,7 @@ object MoveParser:
     *   - A combinatorial parsing library for Scala (e.g.,
     *     scala-parser-combinators or uparse)
     */
-  def parse(input: String, currentColor: Color): Option[Move] = 
+  def parse(input: String, currentColor: Color)(using board: Board): Option[Move] = 
     input match
       case "0-0" =>
         currentColor match
@@ -50,9 +50,11 @@ object MoveParser:
           case White => Some(Move(Position('e', 1), Position('c', 1), currentColor, false, true, false, None))
           case Black => Some(Move(Position('e', 8), Position('c', 8), currentColor, false, true, false, None))
       case inputPattern(piece, startFile, startRank, moveType, endFile, endRank, additional) =>
+        // Ensure the move was declared on the correct
         pieceType = piece match
           case p if "KQBNR".contains(p) => piece
           case _ => "p"
+        
         val start = Position(startFile.head, startRank.toInt)
         val end = Position(endFile.head, endRank.toInt)
         val isCapture = moveType == "x"
@@ -63,7 +65,12 @@ object MoveParser:
           case "N" => Some('N')
           case "R" => Some('R')
           case _ => None
-        Some(Move(start, end, currentColor, isCapture, false, isEnPassant, promotion = promotion))
+        
+        if (pieceType != board.getPieceAt(start).asInstanceOf[Piece].symbol) then
+          println(s"Invalid piece type declared in move: $pieceType; expecting ${board.getPieceAt(start).asInstanceOf[Piece].symbol}")
+          None
+        else
+          Some(Move(start, end, currentColor, isCapture, false, isEnPassant, promotion = promotion))
       case _ =>
         println(s"Invalid move format: $input")
         None
@@ -94,6 +101,7 @@ trait Game:
       if input.equalsIgnoreCase("resign") then
         println(s"${currentColor} resigns. Game over.")
         sys.exit(0)
+      given b: Board = this.board
       MoveParser.parse(input, currentColor) match
         case Some(move) =>
           board.makeMove(move) match

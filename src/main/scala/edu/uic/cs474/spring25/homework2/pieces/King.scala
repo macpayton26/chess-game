@@ -15,14 +15,13 @@
 // TODO
 // - access modifiers
 // - comments
-// - isInCheckmate
 ////////////////////////////
 
 package edu.uic.cs474.spring25.homework2
 package pieces
 
 import board.*
-import exceptions.KingMissingError
+import exceptions.{KingMissingError, InvalidPositionError}
 
 class King protected (color: Color) extends Piece(color):
   override def symbol: String = color match
@@ -97,7 +96,7 @@ class King protected (color: Color) extends Piece(color):
     board.getPieceAt(move.end) match
       case Some(piece) if move.color == piece.color => false 
       case None => false
-      case _ => !this.isInCheck(move.end, board) // since this is handled in Board.makeMove, do I need this here? 
+      case _ => !this.isInCheck(board) // since this is handled in Board.makeMove, do I need this here? 
         // need to check for move.end
         // if King@move.end -> isInCheck() = true, return false;
         // if King@move.end -> isInCheck() = false, return true;
@@ -107,10 +106,43 @@ class King protected (color: Color) extends Piece(color):
   override def standardMove(move: Move, board: Board): Boolean = 
     board.getPieceAt(move.end) match
       case Some(piece) => false
-      case None => !this.isInCheck(move.end, board)
+      case None => !this.isInCheck(board)
   end standardMove
 
-  final def isInCheck(kingPosition: Position, board: Board): Boolean =
+  // Returns all legal moves for the piece
+  override def legalMoves(position: Position, board: Board): Seq[Move] =
+    val directions = Seq(
+      (0, 1),   // up
+      (1, 1),   // up-right
+      (1, 0),   // right
+      (1, -1),  // down-right
+      (0, -1),  // down
+      (-1, -1), // down-left
+      (-1, 0),  // left
+      (-1, 1),  // up-left
+    )
+
+    val moves = for {
+      (fileStep, rankStep) <- directions
+      step = 1 // Maximum distance a King can move in one direction
+      
+      newPosition = try
+        Some(position.shift(rankStep * step, fileStep * step))
+      catch
+        case _: InvalidPositionError => None
+ 
+      if newPosition.isDefined
+      move = Move(position, newPosition.get, color, isCapture = board.getPieceAt(newPosition.get).isDefined)
+      if isValidMove(move, board)
+    } yield move
+
+    moves.toSeq
+  end legalMoves
+
+  final def isInCheck(board: Board): Boolean =
+    val kingPosition = board.pieces.find { case (_, piece) => piece == this }.map(_._1).getOrElse(
+      throw new KingMissingError(s"${this.color} King is missing")
+    )
     // Check if any opponent piece can attack the king's position
     board.pieces.exists { 
       case (pos, piece) if piece.color != this.color =>
@@ -120,11 +152,17 @@ class King protected (color: Color) extends Piece(color):
   end isInCheck
 
   final def isInCheckmate(board: Board): Boolean =
-    val kingPosition = board.pieces.find { case (_, piece) => piece == this }.map(_._1).getOrElse(
-      throw new KingMissingError(s"${this.color} King is missing")
-    )
-    assert(this.isInCheck(kingPosition, board))
-    ???
+    assert(this.isInCheck(board))
+    
+    board.pieces.filter { case (_, piece) => piece.color == this.color }.forall { case (pos, piece) =>
+      piece.legalMoves(pos, board).forall { move =>
+        val newBoard = board.makeMove(move) match
+          case Left(updatedBoard) => updatedBoard
+          case Right(_) => board
+        this.isInCheck(newBoard)
+      }
+    }
+  end isInCheckmate
 end King
 
 object King extends HasStartingPosition:

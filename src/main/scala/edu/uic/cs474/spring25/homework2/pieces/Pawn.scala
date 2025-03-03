@@ -21,6 +21,7 @@ package edu.uic.cs474.spring25.homework2
 package pieces
 
 import board.*
+import exceptions.InvalidPositionError
 
 class Pawn protected (color: Color) extends Piece(color):
   var hasMoved = false // Mutable: will need to be changed to true once an instance of Pawn has moved.
@@ -133,6 +134,34 @@ class Pawn protected (color: Color) extends Piece(color):
           (move.end == move.start.shift(-2, 0)&& move.isPathClear(board))
     end if
   end standardMove
+
+   override def legalMoves(position: Position, board: Board): Seq[Move] =
+    val directions = Seq(
+      (0, 1),   // up
+      (1, 1),   // up-right
+      (-1, 1),  // up-left
+      (0, -1),  // down
+      (1, -1),  // down-right
+      (-1, -1)  // down-left
+    )
+
+    val moves = for {
+      (fileStep, rankStep) <- directions
+      step <- 1 to 2 // Maximum distance a Pawn can move in one direction
+      
+      newPosition = try
+        Some(position.shift(rankStep * step, fileStep * step))
+      catch
+        case _: InvalidPositionError => None
+ 
+      if newPosition.isDefined
+      move = Move(position, newPosition.get, color, isCapture = board.getPieceAt(newPosition.get).isDefined)
+      if isValidMove(move, board)
+    } yield move
+
+    moves.toSeq
+  end legalMoves 
+
 end Pawn
 
 object Pawn extends HasStartingPosition:

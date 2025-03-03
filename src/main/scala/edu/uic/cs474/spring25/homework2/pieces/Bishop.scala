@@ -21,6 +21,7 @@ package edu.uic.cs474.spring25.homework2
 package pieces
 
 import board.*
+import exceptions.InvalidPositionError
 
 class Bishop protected (color: Color) extends Piece(color):
   override def symbol: String = color match
@@ -68,6 +69,30 @@ class Bishop protected (color: Color) extends Piece(color):
       case None => move.isPathClear(board) // InvalidMoveError: "There is a piece in your way."
   end standardMove
 
+  override def legalMoves(position: Position, board: Board): Seq[Move] =
+    val directions = Seq(
+      (1, 1),   // up-right
+      (-1, 1),  // up-left
+      (1, -1),  // down-right
+      (-1, -1)  // down-left
+    )
+
+    val moves = for {
+      (fileStep, rankStep) <- directions
+      step <- 1 to 7 // Maximum distance a bishop can move in one direction
+      
+      newPosition = try
+        Some(position.shift(rankStep * step, fileStep * step))
+      catch
+        case _: InvalidPositionError => None
+ 
+      if newPosition.isDefined
+      move = Move(position, newPosition.get, color, isCapture = board.getPieceAt(newPosition.get).isDefined)
+      if isValidMove(move, board)
+    } yield move
+
+    moves.toSeq
+  end legalMoves
 end Bishop
 
 object Bishop extends HasStartingPosition:
