@@ -24,11 +24,12 @@ import board.*
 import exceptions.{InvalidPositionError}
 
 final class Knight private (color: Color) extends Piece(color):
+  override val baseSymbol: String = "N"
   override def symbol: String = color match
     /* Note that these may need to be inverted if you are using a dark
      * background terminal. */
-    case White => s"${whiteBackground}${blackText}N${reset}" //"♘"
-    case Black => "N" //"♞"
+    case White => s"${whiteBackground}${blackText}$baseSymbol${reset}" //"♘"
+    case Black => baseSymbol //"♞"
 
   override def isValidMove(move: Move, board: Board): Boolean = 
     //////////////////////////////////////////////
@@ -36,8 +37,9 @@ final class Knight private (color: Color) extends Piece(color):
     //////////////////////////////////////////////    
     // Confirms that the knight is moving in the 'L' pattern
     def knightMoveCheck(): Boolean =
-      Math.abs(move.end.file) == Math.abs(move.end.rank + 1) || 
-      Math.abs(move.end.rank) == Math.abs(move.end.file + 1)
+      val fileDiff = Math.abs(move.end.file - move.start.file)
+      val rankDiff = Math.abs(move.end.rank - move.start.rank)
+      (fileDiff == 2 && rankDiff == 1) || (fileDiff == 1 && rankDiff == 2)
       // InvalidMoveError: "Knights may only move in an 'L' pattern: 2 spaces either horizontally or vertically" + 
       //                   "and 1 space either vertically or horizontally (depending on prior choice)"
     end knightMoveCheck    

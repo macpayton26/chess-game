@@ -24,11 +24,12 @@ import board.*
 import exceptions.InvalidPositionError
 
 class Bishop protected (color: Color) extends Piece(color):
+  override val baseSymbol: String = "B"
   override def symbol: String = color match
     /* Note that these may need to be inverted if you are using a dark
      * background terminal. */
-    case White => s"${whiteBackground}${blackText}B${reset}" //"♗"
-    case Black => "B" //"♝"
+    case White => s"${whiteBackground}${blackText}$baseSymbol${reset}" //"♗"
+    case Black => baseSymbol //"♝"
   override def isValidMove(move: Move, board: Board): Boolean = 
     //////////////////////////////////////////////////
     // Bishop.isValidMove() helper functions

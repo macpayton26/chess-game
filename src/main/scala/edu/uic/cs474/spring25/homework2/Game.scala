@@ -21,7 +21,7 @@
 
 package edu.uic.cs474.spring25.homework2
 import board.*
-import pieces.Piece
+//import pieces.Piece
 
 object MoveParser:
   val inputPattern = """([KQBNR])?([a-h])([1-8])(-|x)([a-h])([1-8])((?:[QBNR])|(?:e\.p\.))?|0-0|0-0-0""".r
@@ -52,8 +52,9 @@ object MoveParser:
       case inputPattern(piece, startFile, startRank, moveType, endFile, endRank, additional) =>
         // Ensure the move was declared on the correct
         pieceType = piece match
+          case null => "p"
           case p if "KQBNR".contains(p) => piece
-          case _ => "p"
+          case _ => null // throw an exception?
         
         val start = Position(startFile.head, startRank.toInt)
         val end = Position(endFile.head, endRank.toInt)
@@ -66,8 +67,8 @@ object MoveParser:
           case "R" => Some('R')
           case _ => None
         
-        if (pieceType != board.getPieceAt(start).asInstanceOf[Piece].symbol) then
-          println(s"Invalid piece type declared in move: $pieceType; expecting ${board.getPieceAt(start).asInstanceOf[Piece].symbol}")
+        if (pieceType != board.getPieceAt(start).get.baseSymbol) then
+          println(s"Invalid piece type declared in move: $pieceType; expecting ${board.getPieceAt(start).get.baseSymbol}")
           None
         else
           Some(Move(start, end, currentColor, isCapture, false, isEnPassant, promotion = promotion))
@@ -101,15 +102,20 @@ trait Game:
       if input.equalsIgnoreCase("resign") then
         println(s"${currentColor} resigns. Game over.")
         sys.exit(0)
-      given b: Board = this.board
+      given boardGiven: Board = this.board
       MoveParser.parse(input, currentColor) match
         case Some(move) =>
           board.makeMove(move) match
-            case Left(b)   => this.board = b
-            case Right(ex) => ??? // what happens if the user enters an invalid input?
-          // switch turn after a valid move
-          currentColor = if currentColor == White then Black else White
-        case None => ??? // what happens if the user enters an invalid move?
+            case Left(b)   => 
+              this.board = b
+              currentColor = if currentColor == White then Black else White
+            case Right(ex) => 
+              println(s"Invalid move: ${ex.getMessage}")
+              println("Please try again.")
+              println("--------------------")
+        case None => 
+          println("Invalid move format. Please try again.")
+          println("--------------------")
       end match
     end while
     println("Game over.")

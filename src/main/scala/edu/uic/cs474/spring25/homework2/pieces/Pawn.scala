@@ -25,11 +25,13 @@ import exceptions.InvalidPositionError
 
 class Pawn protected (color: Color) extends Piece(color):
   var hasMoved = false // Mutable: will need to be changed to true once an instance of Pawn has moved.
+
+  override val baseSymbol: String = "p"
   override def symbol: String = color match
     /* Note that these may need to be inverted if you are using a dark
      * background terminal. */
-    case White => s"${whiteBackground}${blackText}p${reset}" //"♙"
-    case Black => "p" //"♟"
+    case White => s"${whiteBackground}${blackText}$baseSymbol${reset}" //"♙"
+    case Black => baseSymbol //"♟"
 
   //////////////////////////////////////////////////////////////////////
   // isValidMove(): Confirms the move is valid for this piece.
@@ -106,32 +108,39 @@ class Pawn protected (color: Color) extends Piece(color):
   def pawnCaptureMoveCheck(move: Move): Boolean =
     move.color match
       case White =>
-        move.end == move.start.shift(1, -1) ||
-        move.end == move.start.shift(1, 1)
+        try
+          move.end == move.start.shift(-1, 1) ||
+          move.end == move.start.shift(1, 1)
+        catch
+          case _: InvalidPositionError => false
+        end try
       case Black =>
-        move.end == move.start.shift(-1, -1) ||
-        move.end == move.start.shift(-1, 1)
+        try
+          move.end == move.start.shift(-1, -1) ||
+          move.end == move.start.shift(1, -1)
+        catch
+          case _: InvalidPositionError => false
+        end try
   end pawnCaptureMoveCheck
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////
   // standardMove(): Confirms the move is a valid standard (non-capture) move for this piece.
   /////////////////////////////////////////////////////////////////////////////////////////////////////
   override def standardMove(move: Move, board: Board): Boolean =
-    if board.getPieceAt(move.end) != None then false else ()
-
-    if this.hasMoved then
+    if board.getPieceAt(move.end) != None then false
+    else if this.hasMoved then
       move.color match
-        case White => move.end == move.start.shift(1, 0)
-        case Black => move.end == move.start.shift(-1, 0)
+        case White => move.end == move.start.shift(0, 1)
+        case Black => move.end == move.start.shift(0, -1)
     else
       // Need to check if there is a piece in the way of movement
       move.color match
         case White => 
-          move.end == move.start.shift(1, 0) ||
-          (move.end == move.start.shift(2, 0) && move.isPathClear(board))
+          move.end == move.start.shift(0, 1) ||
+          (move.end == move.start.shift(0, 2) && move.isPathClear(board))
         case Black =>
-          move.end == move.start.shift(-1, 0) ||
-          (move.end == move.start.shift(-2, 0)&& move.isPathClear(board))
+          move.end == move.start.shift(0, -1) ||
+          (move.end == move.start.shift(0, -2)&& move.isPathClear(board))
     end if
   end standardMove
 

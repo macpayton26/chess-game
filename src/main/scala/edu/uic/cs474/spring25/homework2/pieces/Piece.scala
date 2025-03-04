@@ -28,6 +28,7 @@ trait Piece(val color: Color):
   val whiteBackground = "\u001b[47m"
   val blackText = "\u001b[30m"
   val reset = "\u001b[0m"
+  val baseSymbol: String
   def symbol: String
 
   /** Checks that a move is valid.

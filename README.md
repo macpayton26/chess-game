@@ -189,3 +189,5 @@ The scope of this homework is quite a bit larger than Homework 1. Therefore, I r
               - Confirmed that the piece declared in the move is at the start position
            - Implemented Piece.validMove():
               - Returns list of valid moves for a given piece.
+
+2025.03.03 - Started debugging classic

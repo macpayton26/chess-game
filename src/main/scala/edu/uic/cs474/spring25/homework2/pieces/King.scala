@@ -24,11 +24,12 @@ import board.*
 import exceptions.{KingMissingError, InvalidPositionError}
 
 class King protected (color: Color) extends Piece(color):
+  override val baseSymbol: String = "K"
   override def symbol: String = color match
     /* Note that these may need to be inverted if you are using a dark
      * background terminal. */
-    case White => s"${whiteBackground}${blackText}K${reset}"//"♔"
-    case Black => "K" //"♚"
+    case White => s"${whiteBackground}${blackText}$baseSymbol${reset}"//"♔"
+    case Black => baseSymbol //"♚"
   override def isValidMove(move: Move, board: Board): Boolean =
     ////////////////////////////////////////////////
     // King.isValidMove() helper functions
@@ -146,22 +147,24 @@ class King protected (color: Color) extends Piece(color):
     // Check if any opponent piece can attack the king's position
     board.pieces.exists { 
       case (pos, piece) if piece.color != this.color =>
+        if piece.isValidMove(Move(pos, kingPosition, piece.color, isCapture = true), board) then
+          println(s"Piece at ${pos} can attack ${kingPosition}: ${piece.isValidMove(Move(pos, kingPosition, piece.color, isCapture = true), board)}")
         piece.isValidMove(Move(pos, kingPosition, piece.color, isCapture = true), board)
       case _ => false
     }
   end isInCheck
 
   final def isInCheckmate(board: Board): Boolean =
-    assert(this.isInCheck(board))
-    
-    board.pieces.filter { case (_, piece) => piece.color == this.color }.forall { case (pos, piece) =>
-      piece.legalMoves(pos, board).forall { move =>
-        val newBoard = board.makeMove(move) match
-          case Left(updatedBoard) => updatedBoard
-          case Right(_) => board
-        this.isInCheck(newBoard)
+    if !this.isInCheck(board) then false  
+    else 
+      board.pieces.filter { case (_, piece) => piece.color == this.color }.forall { case (pos, piece) =>
+        piece.legalMoves(pos, board).forall { move =>
+          val newBoard = board.makeMove(move) match
+            case Left(updatedBoard) => updatedBoard
+            case Right(_) => board
+          this.isInCheck(newBoard)
+        }
       }
-    }
   end isInCheckmate
 end King
 

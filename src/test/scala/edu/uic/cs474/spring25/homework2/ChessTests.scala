@@ -50,6 +50,8 @@ class ChessTests extends FunSuite:
       assertEquals(board.getPieceAt(Position(file, rank)), None)
     }
 
+  given Board = Board(false)
+
   //////////////////////////
   // Parsing Tests
   //////////////////////////

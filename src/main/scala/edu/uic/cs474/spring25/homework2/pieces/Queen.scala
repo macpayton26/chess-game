@@ -24,11 +24,12 @@ import board.*
 import exceptions.InvalidPositionError
 
 final class Queen private (color: Color) extends Piece(color):
+  override val baseSymbol: String = "Q"
   override def symbol: String = color match
     /* Note that these may need to be inverted if you are using a dark
      * background terminal. */
-    case White => s"${whiteBackground}${blackText}Q${reset}" //"♕"
-    case Black => "Q" //"♛"
+    case White => s"${whiteBackground}${blackText}$baseSymbol${reset}" //"♕"
+    case Black => baseSymbol //"♛"
   override def isValidMove(move: Move, board: Board): Boolean =
     /////////////////////////////////////////////////
     // Queen.isValidMove() helper functions
@@ -66,7 +67,7 @@ final class Queen private (color: Color) extends Piece(color):
     board.getPieceAt(move.end) match
       case Some(piece) if move.color == piece.color => false 
       case None => false
-      case _ =>true
+      case _ => move.isPathClear(board)
   end captureMove
 
   override def standardMove(move: Move, board: Board): Boolean =
