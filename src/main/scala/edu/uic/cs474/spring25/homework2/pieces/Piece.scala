@@ -53,6 +53,9 @@ trait Piece(val color: Color):
       case piece: Piece => this.color == piece.color && this.symbol == piece.symbol
       case _ => false
   end equals
+
+  // toString
+  override def toString: String = this.symbol
 end Piece
 
 /** Provides a `getStartingPositions` method to ease initial board construction.

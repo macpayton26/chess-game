@@ -68,8 +68,12 @@ class King protected (color: Color) extends Piece(color):
 
       // Confirms the horizontal or vertical movement is declared correctly 
       def nonDiagonalMoveCheck(): Boolean = 
-        (move.start.file == move.end.file && ((move.end == move.start.shift(1, 0)) || (move.end == move.start.shift(-1, 0)))) || 
-        (move.start.rank == move.end.rank && ((move.end == move.start.shift(0, 1)) || (move.end == move.start.shift(0, -1))))
+        try
+          (move.start.file == move.end.file && ((move.end == move.start.shift(1, 0)) || (move.end == move.start.shift(-1, 0)))) || 
+          (move.start.rank == move.end.rank && ((move.end == move.start.shift(0, 1)) || (move.end == move.start.shift(0, -1))))
+        catch
+          case _: InvalidPositionError => false
+        end try
       end nonDiagonalMoveCheck
 
       diagonalMoveCheck() || nonDiagonalMoveCheck()
@@ -147,8 +151,6 @@ class King protected (color: Color) extends Piece(color):
     // Check if any opponent piece can attack the king's position
     board.pieces.exists { 
       case (pos, piece) if piece.color != this.color =>
-        if piece.isValidMove(Move(pos, kingPosition, piece.color, isCapture = true), board) then
-          println(s"Piece at ${pos} can attack ${kingPosition}: ${piece.isValidMove(Move(pos, kingPosition, piece.color, isCapture = true), board)}")
         piece.isValidMove(Move(pos, kingPosition, piece.color, isCapture = true), board)
       case _ => false
     }
@@ -156,7 +158,12 @@ class King protected (color: Color) extends Piece(color):
 
   final def isInCheckmate(board: Board): Boolean =
     if !this.isInCheck(board) then false  
-    else 
+    else
+      // Check if the king can move to any adjacent square to escape check
+      val kingMoves = this.legalMoves(board.pieces.find { case (_, piece) => piece == this }.map(_._1).get, board)
+      if kingMoves.exists(move => !this.isInCheck(board.updateBoard(move, this))) then
+        false
+      
       board.pieces.filter { case (_, piece) => piece.color == this.color }.forall { case (pos, piece) =>
         piece.legalMoves(pos, board).forall { move =>
           val newBoard = board.makeMove(move) match

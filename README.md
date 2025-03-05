@@ -191,3 +191,5 @@ The scope of this homework is quite a bit larger than Homework 1. Therefore, I r
               - Returns list of valid moves for a given piece.
 
 2025.03.03 - Started debugging classic
+
+2025.03.04 - progress debugging classic

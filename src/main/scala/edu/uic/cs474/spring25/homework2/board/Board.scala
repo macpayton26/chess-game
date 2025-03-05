@@ -53,7 +53,7 @@ class Board private (
 
           val capturedPiece = 
             if move.isCapture then
-              newBoard.getPieceAt(move.end).getOrElse(Right(new InvalidMoveError("Invalid capture move")))
+              this.getPieceAt(move.end).getOrElse(Right(new InvalidMoveError("Invalid capture move")))
             else
               None
 
@@ -69,7 +69,8 @@ class Board private (
 
             // If a capture move, add the captured piece to currentColor's captureList
             if move.isCapture then
-              move.color.captureList :+ capturedPiece
+              val opponentColor = if move.color == White then Black else White
+              opponentColor.capturedList = opponentColor.capturedList :+ capturedPiece.asInstanceOf[Piece]
 
             // If the move results in a checkmate, set isGameOver to true
             val opponentColor = if move.color == White then Black else White

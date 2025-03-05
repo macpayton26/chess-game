@@ -87,11 +87,12 @@ trait Game:
     while !board.isGameOver do
       println(board.show)
       // if captureList is not empty, print the captured pieces
-      if White.captureList.nonEmpty then
-        println(s"White captured: ${White.captureList.mkString(", ")}")
+
+      if Black.capturedList.nonEmpty then
+        println(s"White captured: ${Black.capturedList.mkString(", ")}")
         println("--------------------")
-      if Black.captureList.nonEmpty then
-        println(s"Black captured: ${Black.captureList.mkString(", ")}")
+      if White.capturedList.nonEmpty then
+        println(s"Black captured: ${White.capturedList.mkString(", ")}")
         println("--------------------")
 
       println(s"Current turn: ${currentColor}")
