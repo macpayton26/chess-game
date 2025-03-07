@@ -39,19 +39,19 @@ object GridManager:
       val (row, col) = position.toIndex
       g.updated(row, g(row).updated(col, None))
 
-    def mapRows[A](f: List[Option[Piece]] => A): List[A] = g.reverseMap(f)
+    private[board] def mapRows[A](f: List[Option[Piece]] => A): List[A] = g.reverseMap(f)
 
-    def getPieceAt(position: Position): Option[Piece] = 
+    private[board] def getPieceAt(position: Position): Option[Piece] = 
       val (row, col) = position.toIndex
       g(row)(col)
 
     // Returns a list of tuples containing the board positions and the piece at that position (if it exists)
-    def positions: List[(Position, Option[Piece])] =
+    /* def positions: List[(Position, Option[Piece])] =
       for
         (row, rowIndex) <- g.zipWithIndex
         (cell, colIndex) <- row.zipWithIndex
       yield (Position((colIndex + 'a').toChar, rowIndex + 1), cell)
-    end positions
+    end positions */
 
   end extension
 end GridManager

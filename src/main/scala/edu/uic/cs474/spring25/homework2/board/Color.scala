@@ -23,7 +23,7 @@ import edu.uic.cs474.spring25.homework2.pieces.Piece
 // colors for the pieces
 sealed trait Color:
   var capturedList: List[Piece] = List() // var: will be updated over the course of the game
-  override def equals(obj: Any): Boolean = obj match
+  override final def equals(obj: Any): Boolean = obj match
     case color2: Color => this.getClass == color2.getClass
     case _ => false
   end equals

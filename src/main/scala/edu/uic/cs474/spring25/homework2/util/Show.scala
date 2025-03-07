@@ -14,5 +14,5 @@
 package edu.uic.cs474.spring25.homework2.util
 
 trait Show[T]:
-  def _show(t: T): String
+  protected def _show(t: T): String
   extension (t: T) def show(using s: Show[T]): String = s._show(t)

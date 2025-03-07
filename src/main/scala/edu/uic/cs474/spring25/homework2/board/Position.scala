@@ -22,7 +22,7 @@ import edu.uic.cs474.spring25.homework2.exceptions.InvalidPositionError
 
 // represents a board square using a file (a–h) and rank (1–8), is immutable
 case class Position private (file: Char, rank: Int):
-  def toIndex: (Int, Int) = (rank - 1, file - 'a')
+  private[board] def toIndex: (Int, Int) = (rank - 1, file - 'a')
   def shift(dc: Int, dr: Int): Position =
     Position((file + dc).toChar, rank + dr)
   private def isValid: Boolean =

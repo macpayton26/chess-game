@@ -88,7 +88,7 @@ class Pawn protected (color: Color) extends Piece(color):
       case _ => pawnCaptureMoveCheck(move)
   end captureMove
 
-  def enPassantCheck(move: Move, board: Board): Boolean =
+  private def enPassantCheck(move: Move, board: Board): Boolean =
     val capturedPawnPosition = move.color match
       case White => move.end.shift(0, -1)
       case Black => move.end.shift(0, 1)
@@ -105,7 +105,7 @@ class Pawn protected (color: Color) extends Piece(color):
       case _ => false
   end enPassantCheck
 
-  def pawnCaptureMoveCheck(move: Move): Boolean =
+  private def pawnCaptureMoveCheck(move: Move): Boolean =
     move.color match
       case White =>
         try
