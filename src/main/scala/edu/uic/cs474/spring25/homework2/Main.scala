@@ -22,8 +22,10 @@ def main(args: String*) =
     "Welcome to Chess!\nSelect game mode: 'classic' for standard chess or 'variant' for Chess++ variant:"
   )
   val mode = scala.io.StdIn.readLine().trim.toLowerCase
+  println(s"Mode selected: $mode")
   val game = mode match
     case "variant" => new VariantGame
     case _         => new ClassicGame
+  println("Starting game...")
   game.start()
 end main

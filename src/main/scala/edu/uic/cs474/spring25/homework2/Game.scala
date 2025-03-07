@@ -92,7 +92,7 @@ trait Game:
 
   def start(): Unit =
     while !board.isGameOver do
-      println("\n--------------------")
+      println("--------------------\n")
       println(board.show)
       println("\n--------------------")
       // if captureList is not empty, print the captured pieces

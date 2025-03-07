@@ -48,7 +48,7 @@ class Board private (
     pieceOpt match
       case Some(piece) if piece.color == move.color && piece.isValidMove(move, this) => 
           println(s"${pieceOpt.map(_.symbol).getOrElse("None")}$move isValidMove: " + 
-                  s"${pieceOpt.map(_.isValidMove(move, this)).getOrElse("None")}\n")
+                  s"${pieceOpt.map(_.isValidMove(move, this)).getOrElse("None")}")
           val newBoard = updateBoard(move, piece)
 
           val capturedPiece = 
@@ -68,12 +68,11 @@ class Board private (
               piece.asInstanceOf[Pawn].hasMoved = true
 
             // If a capture move, add the captured piece to currentColor's captureList
+            val opponentColor = if move.color == White then Black else White
             if move.isCapture then
-              val opponentColor = if move.color == White then Black else White
               opponentColor.capturedList = opponentColor.capturedList :+ capturedPiece.asInstanceOf[Piece]
 
             // If the move results in a checkmate, set isGameOver to true
-            val opponentColor = if move.color == White then Black else White
             val opponentKing = newBoard.pieces.find { 
               case (_, piece) => piece.isInstanceOf[King] && piece.color == opponentColor 
             }.map(_._2).getOrElse(throw KingMissingError(s"${opponentColor} king is missing"))

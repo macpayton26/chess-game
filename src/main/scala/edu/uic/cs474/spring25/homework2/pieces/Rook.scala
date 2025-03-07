@@ -97,7 +97,6 @@ final class Rook private (color: Color) extends Piece(color):
       move = Move(position, newPosition.get, color, isCapture = board.getPieceAt(newPosition.get).isDefined)
       if isValidMove(move, board)
     } yield move
-
     moves.toSeq
   end legalMoves
 end Rook

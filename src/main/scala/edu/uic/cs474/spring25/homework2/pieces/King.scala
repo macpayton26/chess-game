@@ -69,8 +69,8 @@ class King protected (color: Color) extends Piece(color):
       // Confirms the horizontal or vertical movement is declared correctly 
       def nonDiagonalMoveCheck(): Boolean = 
         try
-          (move.start.file == move.end.file && ((move.end == move.start.shift(1, 0)) || (move.end == move.start.shift(-1, 0)))) || 
-          (move.start.rank == move.end.rank && ((move.end == move.start.shift(0, 1)) || (move.end == move.start.shift(0, -1))))
+          (move.start.file == move.end.file && ((move.end == move.start.shift(0, 1)) || (move.end == move.start.shift(0, -1)))) || 
+          (move.start.rank == move.end.rank && ((move.end == move.start.shift(1, 0)) || (move.end == move.start.shift(-1, 0))))
         catch
           case _: InvalidPositionError => false
         end try
@@ -101,11 +101,7 @@ class King protected (color: Color) extends Piece(color):
     board.getPieceAt(move.end) match
       case Some(piece) if move.color == piece.color => false 
       case None => false
-      case _ => !this.isInCheck(board) // since this is handled in Board.makeMove, do I need this here? 
-        // need to check for move.end
-        // if King@move.end -> isInCheck() = true, return false;
-        // if King@move.end -> isInCheck() = false, return true;
-        // likely requires implementation of Move.scala to check future moves
+      case _ => true
   end captureMove
 
   override def standardMove(move: Move, board: Board): Boolean = 
@@ -114,7 +110,7 @@ class King protected (color: Color) extends Piece(color):
         // piece.color match
           // case this.color => InvalidMoveError: "Your piece is already there."
           // case _ => InvalidMoveError: "Declare this move as a capture."
-      case None => !this.isInCheck(board)
+      case None => true
   end standardMove
 
   // Returns all legal moves for the piece
@@ -132,18 +128,26 @@ class King protected (color: Color) extends Piece(color):
 
     val moves = for {
       (fileStep, rankStep) <- directions
+    } yield {
+      println(s"Current direction: ($fileStep, $rankStep)")
       
-      newPosition = try
+      val newPosition = try
         Some(position.shift(fileStep, rankStep))
       catch
         case _: InvalidPositionError => None
  
-      if newPosition.isDefined
-      move = Move(position, newPosition.get, color, isCapture = board.getPieceAt(newPosition.get).isDefined)
-      if isValidMove(move, board)
-    } yield move
+      if newPosition.isDefined then
+        val move = Move(position, newPosition.get, color, isCapture = board.getPieceAt(newPosition.get).isDefined)
 
-    moves.toSeq
+        if isValidMove(move, board) then
+          Some(move)
+        else
+          None
+      else
+        None
+    }
+ 
+    moves.flatten.toSeq
   end legalMoves
 
   ////////////////////////////////////////////////
@@ -168,21 +172,33 @@ class King protected (color: Color) extends Piece(color):
   final def isInCheckmate(board: Board): Boolean =
     if !this.isInCheck(board) then false  
     else
+      println("King is in check. Checking for legal moves to escape check.")
+
       // Check if the king can move to any adjacent square to escape check
-      val kingMoves = this.legalMoves(board.pieces.find { case (_, piece) => piece == this }.map(_._1).get, board)
+      val kingPosition = board.pieces.find { case (_, piece) => piece == this }.map(_._1).getOrElse(
+        throw new KingMissingError(s"${this.color} King is missing")
+      )
+      println(s"King position: $kingPosition")
+
+      val kingMoves = this.legalMoves(kingPosition, board)
+      println(s"King moves: $kingMoves")
+
       if kingMoves.exists(move => !this.isInCheck(board.makeMove(move).left.getOrElse(board))) then
+        println("King can move to escape check.")
         false
 
       // Is there another piece of King's color that can block the check or capture the checking piece?
       else
-        board.pieces.filter { case (_, piece) => piece.color == this.color }.exists { case (pos, piece) =>
+        println("King cannot move to escape check.")
+        true
+/*         board.pieces.filter { case (_, piece) => piece.color == this.color }.exists { case (pos, piece) =>
           piece.legalMoves(pos, board).exists { move =>
             val newBoard = board.makeMove(move) match
               case Left(updatedBoard) => updatedBoard
               case Right(_) => board
             !this.isInCheck(newBoard)
           }
-        }
+        } */
   end isInCheckmate
 end King
 

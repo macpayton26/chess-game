@@ -24,8 +24,8 @@ import edu.uic.cs474.spring25.homework2.exceptions.InvalidPositionError
 case class Position private (file: Char, rank: Int):
   private[board] def toIndex: (Int, Int) = (rank - 1, file - 'a')
   
-  def shift(dc: Int, dr: Int): Position =
-    Position((file + dc).toChar, rank + dr)
+  def shift(column: Int, row: Int): Position =
+    Position((file + column).toChar, rank + row)
   
   private def isValid: Boolean =
     file >= 'a' && file <= 'h' && rank >= 1 && rank <= 8
