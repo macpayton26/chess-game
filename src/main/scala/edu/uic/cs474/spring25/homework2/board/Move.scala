@@ -72,4 +72,19 @@ case class Move(
       true
     end if   
   end isPathClear
+
+  override def toString(): String = 
+    if isCastle then return "0-0" // castling move
+    else
+      val captureString = if isCapture then "x" else "-"
+
+      val additional = 
+        if isEnPassant then "e.p."
+        else promotion match
+            case Some(promotion) => s"=$promotion"
+            case None => ""
+        end if
+
+      s"${start.file}${start.rank}$captureString${end.file}${end.rank}$additional"
+  end toString
 end Move

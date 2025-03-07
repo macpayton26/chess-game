@@ -1,0 +1,14 @@
+   WHITE   |   BLACK
+-----------------------
+   e2-e4   |   e7-e5
+  Ng1-f3   |  Nb8-c6
+  Bf1-c4   |  Bf8-c5
+   c2-c3   |  Ng8-f6
+   d2-d4   |   e5xd4
+   c3xd4   |  Bc5-b4*
+  Nb1-c3   |   d7-d5
+   e4xd5   |  Nf6xd5
+    0-0    |    0-0
+  Rf1-e1   |  Bc8-g4
+
+  * incorrectly saying that Black has gotten a checkmate, when there is a valid move to remove White's king from check (Nb1-c3). This would block Black's bishop at b4 from capturing the king.

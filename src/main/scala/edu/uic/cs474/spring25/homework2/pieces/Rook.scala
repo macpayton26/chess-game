@@ -67,7 +67,7 @@ final class Rook private (color: Color) extends Piece(color):
     board.getPieceAt(move.end) match
       case Some(piece) if move.color == piece.color => false // InvalidCaptureError: "You can't capture your own piece!"
       case None => false // InvalidCaptureError
-      case _ => true
+      case _ => move.isPathClear(board) // InvalidCaptureError: "There is a piece in your way."
   end captureMove
 
   override def standardMove(move: Move, board: Board): Boolean = 
@@ -89,7 +89,7 @@ final class Rook private (color: Color) extends Piece(color):
       step <- 1 to 7 // Maximum distance a King can move in one direction
       
       newPosition = try
-        Some(position.shift(rankStep * step, fileStep * step))
+        Some(position.shift(fileStep * step, rankStep * step))
       catch
         case _: InvalidPositionError => None
  

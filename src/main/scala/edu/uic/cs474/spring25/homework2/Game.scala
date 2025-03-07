@@ -66,12 +66,19 @@ object MoveParser:
           case "N" => Some('N')
           case "R" => Some('R')
           case _ => None
-        
-        if (pieceType != board.getPieceAt(start).get.baseSymbol) then
-          println(s"Invalid piece type declared in move: $pieceType; expecting ${board.getPieceAt(start).get.baseSymbol}")
-          None
-        else
-          Some(Move(start, end, currentColor, isCapture, false, isEnPassant, promotion = promotion))
+
+        board.getPieceAt(start) match
+          case None =>
+            println(s"No piece found at $start")
+            None
+          case Some(piece) =>
+            if (pieceType != board.getPieceAt(start).get.baseSymbol) then
+              println(s"Invalid piece type declared in move: $pieceType; expecting ${board.getPieceAt(start).get.baseSymbol}")
+              None
+            else
+              Some(Move(start, end, currentColor, isCapture, false, isEnPassant, promotion = promotion))
+            end if
+        end match
       case _ =>
         println(s"Invalid move format: $input")
         None
@@ -85,7 +92,9 @@ trait Game:
 
   def start(): Unit =
     while !board.isGameOver do
+      println("\n--------------------")
       println(board.show)
+      println("\n--------------------")
       // if captureList is not empty, print the captured pieces
 
       if Black.capturedList.nonEmpty then
@@ -95,14 +104,16 @@ trait Game:
         println(s"Black captured: ${White.capturedList.mkString(", ")}")
         println("--------------------")
 
-      println(s"Current turn: ${currentColor}")
+      println(s"\nCurrent turn: ${currentColor}")
       println(
         "Enter your move in long algebraic notation (or type 'resign' to quit):"
       )
       val input = scala.io.StdIn.readLine().trim
+
       if input.equalsIgnoreCase("resign") then
         println(s"${currentColor} resigns. Game over.")
         sys.exit(0)
+
       given boardGiven: Board = this.board
       MoveParser.parse(input, currentColor) match
         case Some(move) =>

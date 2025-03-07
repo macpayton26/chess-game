@@ -145,21 +145,29 @@ class Pawn protected (color: Color) extends Piece(color):
   end standardMove
 
    override def legalMoves(position: Position, board: Board): Seq[Move] =
+    // Directions in which a pawn can move
     val directions = Seq(
-      (0, 1),   // up
-      (1, 1),   // up-right
-      (-1, 1),  // up-left
-      (0, -1),  // down
-      (1, -1),  // down-right
-      (-1, -1)  // down-left
+      (0, 1),   // forward
+      (1, 1),   // forward-right
+      (-1, 1)   // forward-left
     )
+
+    val colorStep = 
+      this.color match
+        case White => 1
+        case Black => -1         
+      end match
 
     val moves = for {
       (fileStep, rankStep) <- directions
-      step <- 1 to 2 // Maximum distance a Pawn can move in one direction
+      //step <- 1 to 2 // Maximum distance a Pawn can move in one direction
+      step <- if this.hasMoved then Seq(1) else (1 to 2)
       
       newPosition = try
-        Some(position.shift(rankStep * step, fileStep * step))
+        if fileStep == 0 then
+          Some(position.shift(fileStep, rankStep * colorStep * step))
+        else
+          Some(position.shift(fileStep, rankStep * colorStep))
       catch
         case _: InvalidPositionError => None
  

@@ -93,7 +93,7 @@ final class Queen private (color: Color) extends Piece(color):
       step <- 1 to 7 // Maximum distance a Queen can move in one direction
       
       newPosition = try
-        Some(position.shift(rankStep * step, fileStep * step))
+        Some(position.shift(fileStep * step, rankStep * step))
       catch
         case _: InvalidPositionError => None
  

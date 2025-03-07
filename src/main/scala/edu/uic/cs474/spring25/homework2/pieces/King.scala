@@ -111,6 +111,9 @@ class King protected (color: Color) extends Piece(color):
   override def standardMove(move: Move, board: Board): Boolean = 
     board.getPieceAt(move.end) match
       case Some(piece) => false
+        // piece.color match
+          // case this.color => InvalidMoveError: "Your piece is already there."
+          // case _ => InvalidMoveError: "Declare this move as a capture."
       case None => !this.isInCheck(board)
   end standardMove
 
@@ -129,10 +132,9 @@ class King protected (color: Color) extends Piece(color):
 
     val moves = for {
       (fileStep, rankStep) <- directions
-      step = 1 // Maximum distance a King can move in one direction
       
       newPosition = try
-        Some(position.shift(rankStep * step, fileStep * step))
+        Some(position.shift(fileStep, rankStep))
       catch
         case _: InvalidPositionError => None
  
@@ -144,10 +146,16 @@ class King protected (color: Color) extends Piece(color):
     moves.toSeq
   end legalMoves
 
+  ////////////////////////////////////////////////
+  // CHECK AND CHECKMATE
+  ////////////////////////////////////////////////
+
+  // Is the King in check?
   final def isInCheck(board: Board): Boolean =
     val kingPosition = board.pieces.find { case (_, piece) => piece == this }.map(_._1).getOrElse(
       throw new KingMissingError(s"${this.color} King is missing")
     )
+
     // Check if any opponent piece can attack the king's position
     board.pieces.exists { 
       case (pos, piece) if piece.color != this.color =>
@@ -156,22 +164,25 @@ class King protected (color: Color) extends Piece(color):
     }
   end isInCheck
 
+  // Is the King in checkmate?
   final def isInCheckmate(board: Board): Boolean =
     if !this.isInCheck(board) then false  
     else
       // Check if the king can move to any adjacent square to escape check
       val kingMoves = this.legalMoves(board.pieces.find { case (_, piece) => piece == this }.map(_._1).get, board)
-      if kingMoves.exists(move => !this.isInCheck(board.updateBoard(move, this))) then
+      if kingMoves.exists(move => !this.isInCheck(board.makeMove(move).left.getOrElse(board))) then
         false
-      
-      board.pieces.filter { case (_, piece) => piece.color == this.color }.forall { case (pos, piece) =>
-        piece.legalMoves(pos, board).forall { move =>
-          val newBoard = board.makeMove(move) match
-            case Left(updatedBoard) => updatedBoard
-            case Right(_) => board
-          this.isInCheck(newBoard)
+
+      // Is there another piece of King's color that can block the check or capture the checking piece?
+      else
+        board.pieces.filter { case (_, piece) => piece.color == this.color }.exists { case (pos, piece) =>
+          piece.legalMoves(pos, board).exists { move =>
+            val newBoard = board.makeMove(move) match
+              case Left(updatedBoard) => updatedBoard
+              case Right(_) => board
+            !this.isInCheck(newBoard)
+          }
         }
-      }
   end isInCheckmate
 end King
 

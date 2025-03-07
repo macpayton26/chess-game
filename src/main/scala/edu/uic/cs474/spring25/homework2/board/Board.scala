@@ -40,8 +40,6 @@ class Board private (
     */
   def makeMove(move: Move): Either[Board, ChessException] =
     val pieceOpt = getPieceAt(move.start)
-    println(s"${pieceOpt.map(_.symbol).getOrElse("None")} isValidMove: " + 
-            s"${pieceOpt.map(_.isValidMove(move, this)).getOrElse("None")}\n")
 
     // re: isValidMove exception handling:
     // break isValidMove into a try/catch block
@@ -49,6 +47,8 @@ class Board private (
 
     pieceOpt match
       case Some(piece) if piece.color == move.color && piece.isValidMove(move, this) => 
+          println(s"${pieceOpt.map(_.symbol).getOrElse("None")}$move isValidMove: " + 
+                  s"${pieceOpt.map(_.isValidMove(move, this)).getOrElse("None")}\n")
           val newBoard = updateBoard(move, piece)
 
           val capturedPiece = 
