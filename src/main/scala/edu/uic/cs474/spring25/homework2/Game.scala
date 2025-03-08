@@ -89,6 +89,8 @@ end MoveParser
 trait Game:
   var board: Board // Mutable: the board will update every turn.
   var currentColor: Color = White // Mutabe: the color will alternate between White and Black
+  var turnNumber: Int = 1 // Mutable: the turn number will increment every turn
+  var lastMove: Move = null // Mutable: the last move will be updated every turn
 
   def start(): Unit =
     while !board.isGameOver do
@@ -104,9 +106,13 @@ trait Game:
         println(s"Black captured: ${White.capturedList.mkString(", ")}")
         println("--------------------")
 
-      println(s"\nCurrent turn: ${currentColor}")
+      
+      println(s"\nCurrent turn: $turnNumber | Next to move: ${currentColor}")
+      if lastMove!= null then
+        println(s"Last move: ${board.getPieceAt(lastMove.end).get.symbol}${lastMove}")
+
       println(
-        "Enter your move in long algebraic notation (or type 'resign' to quit):"
+        "\nEnter your move in long algebraic notation (or type 'resign' to quit):"
       )
       val input = scala.io.StdIn.readLine().trim
 
@@ -119,7 +125,9 @@ trait Game:
         case Some(move) =>
           board.makeMove(move) match
             case Left(b)   => 
+              lastMove = move
               this.board = b
+              turnNumber = if currentColor == Black then turnNumber + 1 else turnNumber // only increment after Black moves
               currentColor = if currentColor == White then Black else White
             case Right(ex) => 
               println(s"Invalid move: ${ex.getMessage}")

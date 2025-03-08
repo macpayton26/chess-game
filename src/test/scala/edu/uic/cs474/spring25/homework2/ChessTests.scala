@@ -13,7 +13,7 @@
 
 package edu.uic.cs474.spring25.homework2
 
-import edu.uic.cs474.spring25.homework2.board.{Black, Position, White, Board}
+import edu.uic.cs474.spring25.homework2.board.{Black, Position, White, Board, Move}
 import edu.uic.cs474.spring25.homework2.exceptions.InvalidPositionError
 import edu.uic.cs474.spring25.homework2.pieces.*
 import munit.FunSuite
@@ -50,11 +50,11 @@ class ChessTests extends FunSuite:
       assertEquals(board.getPieceAt(Position(file, rank)), None)
     }
 
-  given Board = Board(false)
-
   //////////////////////////
   // Parsing Tests
   //////////////////////////
+  given Board = Board(false)
+
   test("Parsing standard moves works."):
     val moveOpt = MoveParser.parse("e2-e4", White)
     assert(moveOpt.isDefined)
@@ -134,7 +134,17 @@ class ChessTests extends FunSuite:
 
   // Pawn Movement Tests
   test("Pawns may move one or two spaces forward from their starting spaces."):
-    ???
+    val board = Board(false)
+
+    val whitePawn = board.getPieceAt(Position('e', 2)).get
+    assert(!whitePawn.asInstanceOf[Pawn].hasMoved)
+    assert(whitePawn.isValidMove(Move(Position('e', 2), Position('e', 3), White, isCapture = false), board))
+    assert(whitePawn.isValidMove(Move(Position('e', 2), Position('e', 4), White, isCapture = false), board))
+
+    val blackPawn = board.getPieceAt(Position('e', 7)).get
+    assert(!blackPawn.asInstanceOf[Pawn].hasMoved)
+    assert(blackPawn.isValidMove(Move(Position('e', 7), Position('e', 6), Black, isCapture = false), board))
+    assert(whitePawn.isValidMove(Move(Position('e', 7), Position('e', 5), Black, isCapture = false), board))
 
   test("Pawns may only move one space foward after they have made a move."):
     ???

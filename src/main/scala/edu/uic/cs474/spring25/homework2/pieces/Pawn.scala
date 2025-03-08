@@ -106,21 +106,19 @@ class Pawn protected (color: Color) extends Piece(color):
   end enPassantCheck
 
   private def pawnCaptureMoveCheck(move: Move): Boolean =
-    move.color match
-      case White =>
-        try
-          move.end == move.start.shift(-1, 1) ||
-          move.end == move.start.shift(1, 1)
-        catch
-          case _: InvalidPositionError => false
-        end try
-      case Black =>
-        try
-          move.end == move.start.shift(-1, -1) ||
-          move.end == move.start.shift(1, -1)
-        catch
-          case _: InvalidPositionError => false
-        end try
+    val colorStep = move.color match
+      case White => 1
+      case Black => -1
+    
+    // check if pawns are on the edges
+    try
+      move.start.file match
+        case 'a' => move.end == move.start.shift(1, 1 * colorStep)
+        case 'h' => move.end == move.start.shift(-1, 1 * colorStep)
+        case _ => move.end == move.start.shift(-1, 1 * colorStep) ||
+                  move.end == move.start.shift(1, 1 * colorStep)
+    catch
+      case _: InvalidPositionError => false
   end pawnCaptureMoveCheck
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////

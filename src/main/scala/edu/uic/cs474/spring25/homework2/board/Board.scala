@@ -47,13 +47,22 @@ class Board private (
 
     pieceOpt match
       case Some(piece) if piece.color == move.color && piece.isValidMove(move, this) => 
-          println(s"${pieceOpt.map(_.symbol).getOrElse("None")}$move isValidMove: " + 
-                  s"${pieceOpt.map(_.isValidMove(move, this)).getOrElse("None")}")
           val newBoard = updateBoard(move, piece)
 
           val capturedPiece = 
-            if move.isCapture then
-              this.getPieceAt(move.end).getOrElse(Right(new InvalidMoveError("Invalid capture move")))
+            if move.isCapture  && !move.isEnPassant then
+              this.getPieceAt(move.end) match
+                case Some(piece) => piece
+                case None => throw new InvalidMoveError("Invalid capture move")
+
+            else if move.isCapture && move.isEnPassant then
+              move.color match
+                case White => this.getPieceAt(move.end.shift(0, -1)) match
+                  case Some(piece) => piece
+                  case None => throw new InvalidMoveError("Invalid cpature move")
+                case Black => this.getPieceAt(move.end.shift(0, 1)) match
+                  case Some(piece) => piece
+                  case None => throw new InvalidMoveError("Invalid capture move")
             else
               None
 

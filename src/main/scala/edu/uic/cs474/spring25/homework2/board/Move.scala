@@ -74,7 +74,11 @@ case class Move(
   end isPathClear
 
   override def toString(): String = 
-    if isCastle then return "0-0" // castling move
+    if isCastle then 
+      if this.end.file == 'g' then 
+        "0-0" // kingside castling move
+      else
+        "0-0-0" // queenside castling
     else
       val captureString = if isCapture then "x" else "-"
 

@@ -1,14 +1,38 @@
-   WHITE   |   BLACK
------------------------
-   e2-e4   |   e7-e5
-  Ng1-f3   |  Nb8-c6
-  Bf1-c4   |  Bf8-c5
-   c2-c3   |  Ng8-f6
-   d2-d4   |   e5xd4
-   c3xd4   |  Bc5-b4*
-  Nb1-c3   |   d7-d5
-   e4xd5   |  Nf6xd5
-    0-0    |    0-0
-  Rf1-e1   |  Bc8-g4
+######################################################
+GAME
+######################################################
+SOURCE: https://www.chessgames.com/perl/chessgame?gid=2114159
 
-  * incorrectly saying that Black has gotten a checkmate, when there is a valid move to remove White's king from check (Nb1-c3). This would block Black's bishop at b4 from capturing the king.
+   TURN   |   WHITE   |   BLACK
+----------------------------------
+
+
+
+#######################################################
+QUERRY
+#######################################################
+Please generate a full chess game that ends in a checkmate within 15 turns using Long Algebraic Notation:
+
+Most moves are specified as follows:
+  - (piece)(starting space)(move type)(ending space)(additional)
+  - (piece) is one of the following (note that piece is omitted for pawns)
+    - K: King
+    - Q: Queen
+    - R: Rook
+    - B: Bishop
+    - N: Knight
+  - (starting space) and (ending space) are both two character strings; the first character is a letter referring to the column (file), and the second character is a number referring to the row (rank). From the white player's perspective, files begin with 'a' at the left side of the board. From the white player's perspective, ranks begin with 1 at their back row (i.e., a1 is white's kingside rook at the beginning of the game).
+  - (move type) is:
+    - '-' if the piece is moving without capturing.
+    - 'x' if the piece is capturing another piece.
+  - (additional): if the move is a pawn moving to the opposite side of the board, and thus getting promoted, the move is followed with a character indicating the piece the pawn is being promoted. For example, white's leftmost pawn becoming a queen could be denoted as `a7-a8Q`. If the move is a pawn capturing a piece via en passant, then the move should be followed by `e.p.`.
+  - Example moves:
+    - `g3-e3` (Black moves pawn from `g3` to `e3`).
+    - `Bh3xf5` (Move bishop from `h3` to `f5`, capturing a piece on `f5`)
+    - `e3xf4e.p.` (White moves a pawn from `e3` to `f4`, capturing the pawn on `e4` via en passant).
+    - `Ra1-h1` (Move a rook across the board, from `a1` to `h1`).
+The exception is for castling. A kingside castle is denoted by `0-0`, and a queenside castle is denoted by `0-0-0`.
+
+Note that for *en passant*, the destination space is where the pawn is moving, not the space where the captured enemy pawn is.
+
+If possible, include either: an en passant check, a kingside castle, a queenside castle, OR a pawn promotion. Please in

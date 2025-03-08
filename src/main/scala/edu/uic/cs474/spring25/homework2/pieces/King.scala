@@ -129,8 +129,6 @@ class King protected (color: Color) extends Piece(color):
     val moves = for {
       (fileStep, rankStep) <- directions
     } yield {
-      println(s"Current direction: ($fileStep, $rankStep)")
-      
       val newPosition = try
         Some(position.shift(fileStep, rankStep))
       catch
@@ -172,33 +170,30 @@ class King protected (color: Color) extends Piece(color):
   final def isInCheckmate(board: Board): Boolean =
     if !this.isInCheck(board) then false  
     else
-      println("King is in check. Checking for legal moves to escape check.")
-
       // Check if the king can move to any adjacent square to escape check
       val kingPosition = board.pieces.find { case (_, piece) => piece == this }.map(_._1).getOrElse(
         throw new KingMissingError(s"${this.color} King is missing")
       )
-      println(s"King position: $kingPosition")
 
       val kingMoves = this.legalMoves(kingPosition, board)
-      println(s"King moves: $kingMoves")
 
       if kingMoves.exists(move => !this.isInCheck(board.makeMove(move).left.getOrElse(board))) then
-        println("King can move to escape check.")
         false
 
       // Is there another piece of King's color that can block the check or capture the checking piece?
-      else
-        println("King cannot move to escape check.")
-        true
-/*         board.pieces.filter { case (_, piece) => piece.color == this.color }.exists { case (pos, piece) =>
-          piece.legalMoves(pos, board).exists { move =>
-            val newBoard = board.makeMove(move) match
-              case Left(updatedBoard) => updatedBoard
-              case Right(_) => board
-            !this.isInCheck(newBoard)
-          }
-        } */
+      else if board.pieces.exists { case (pieceLocation, piece) =>
+          if piece.color == this.color then
+            val pieceMoves = piece.legalMoves(pieceLocation, board)
+
+            pieceMoves.exists {move =>
+              val newBoard = board.makeMove(move).left.getOrElse(board)
+              !this.isInCheck(newBoard)
+            }
+          else false
+      } then false
+
+      // The king can't move out of check and no other piece can move the king out of check
+      else true
   end isInCheckmate
 end King
 
