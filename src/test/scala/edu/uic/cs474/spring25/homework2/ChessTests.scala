@@ -12,6 +12,7 @@
   */
 
 package edu.uic.cs474.spring25.homework2
+package testing
 
 import edu.uic.cs474.spring25.homework2.board.{Black, Position, White, Board, Move}
 import edu.uic.cs474.spring25.homework2.exceptions.InvalidPositionError
@@ -26,11 +27,15 @@ class ChessTests extends FunSuite:
   /////////////////////////////////
   // Initialization Tests
   /////////////////////////////////
+  // Test 1: Positions initialize correctly
   test("Position validation"):
     Position('a', 1)
     intercept[InvalidPositionError](Position('i', 1))
     intercept[InvalidPositionError](Position('a', 0))
 
+
+
+  // Test 2: Board initializes correctly
   test("Board is correctly initialized at the start of a game"):
     val board = Board(false)
 
@@ -50,27 +55,73 @@ class ChessTests extends FunSuite:
       assertEquals(board.getPieceAt(Position(file, rank)), None)
     }
 
+
+
+  // Test 3: The board is rendered properly
+  test("The board is rendered properly."):
+    ???
+
+
+
+
   //////////////////////////
   // Parsing Tests
   //////////////////////////
-  given Board = Board(false)
+  // Implicit board will be used throughout the rest of the tests
+  given board: Board = Board(false)
 
+  // Test 4: Parsing standard moves
   test("Parsing standard moves works."):
+    // Testing a valid move declaration
     val moveOpt = MoveParser.parse("e2-e4", White)
-    assert(moveOpt.isDefined)
+    assert(moveOpt.isDefined, "MoveParser.parse() should return an Option[Move].")
     val move = moveOpt.get
-    assertEquals(move.start, Position('e', 2))
-    assertEquals(move.end, Position('e', 4))
-    assert(!move.isCapture)
+    assertEquals(move.start, Position('e', 2), "Input: 'e2-e4' | .parse should set Move.start = Position('e', 2).")
+    assertEquals(move.end, Position('e', 4), "Input: 'e2-e4' | .parse should set Move.end to Position('e', 4).")
+    assert(!move.isCapture, "Standard moves should not be capture moves.")
 
+    // Testing a mismatch piece input
+    val invalidMoveOpt1 = MoveParser.parse("Bg2-h3", White) // Expecting to find a pawn at g2
+    assert(!invalidMoveOpt1.isDefined, ".parse should return 'None' when the declared piece doesn't match the piece at Move.start.")
+
+    // Testing no piece at Move.start
+    val invalidMoveOpt2 = MoveParser.parse("Nc6-b8", Black) // Nothing currently at c6
+    assert(!invalidMoveOpt2.isDefined, ".parse should return 'None' when there's no piece at Move.start.")
+
+    // Testing invalid input
+    val invalidMoveOpt3 = MoveParser.parse("Move pawn from H2 to H3", White)
+    assert(!invalidMoveOpt3.isDefined, ".parse should return 'None' when moves are not declared in long algebraic notation.")
+
+
+
+  // Test 5: Parsing capture moves
   test("Parsing capture moves works."):
-    val moveOpt = MoveParser.parse("Bh3xf5", Black)
-    assert(moveOpt.isDefined)
-    val move = moveOpt.get
-    assertEquals(move.start, Position('h', 3))
-    assertEquals(move.end, Position('f', 5))
-    assert(move.isCapture)
+    // Puts an annoynymous board into scope with a black bishop at h3 and a white queen at f5.
+    given Board = board.putPieceAt(Bishop(Black), Position('h', 3)).putPieceAt(Queen(White), Position('f', 5))
 
+    // Tests a valid capture move declaration
+    val moveOpt = MoveParser.parse("Bh3xf5", Black)
+    assert(moveOpt.isDefined, "If the input is valid, it should return a Move.")
+    val move = moveOpt.get
+    assertEquals(move.start, Position('h', 3), "Input: Bh3xf5 | Move.start should be Position('h', 3).")
+    assertEquals(move.end, Position('f', 5), "Input: Bh3xf5 | Move.end should be Position('f', 5).")
+    assert(move.isCapture, "This should set Move.isCapture to true.")
+
+    // Testing a mismatch piece input
+    val invalidMoveOpt1 = MoveParser.parse("Qh3xf5", Black) // Expecting to find a Bishop at h3
+    assert(!invalidMoveOpt1.isDefined, ".parse should return 'None' when the declared piece doesn't match the piece at Move.start.")
+
+    // Testing no piece at Move.start
+    val invalidMoveOpt2 = MoveParser.parse("Nc6xb8", Black) // Nothing currently at c6
+    assert(!invalidMoveOpt2.isDefined, ".parse should return 'None' when there's no piece at Move.start.")
+
+    // Testing invalid input
+    val invalidMoveOpt3 = MoveParser.parse("Move Bishop from h3 to capture Queen at f5", White)
+    assert(!invalidMoveOpt3.isDefined, ".parse should return 'None' when moves are not declared in long algebraic notation.")
+
+
+
+  // Test 6: Parsing castling moves
   test("Parsing castling works."):
     // Test kingside castling for White
     val kingsideCastleWhiteOpt = MoveParser.parse("0-0", White)
@@ -88,9 +139,22 @@ class ChessTests extends FunSuite:
     assertEquals(queensideCastleBlack.end, Position('c', 8))
     assert(queensideCastleBlack.isCastle)
 
+    // Test invalid input
+    val castleInvalidInputOpt = MoveParser.parse("Queenside castle white", White)
+    assert(!castleInvalidInputOpt.isDefined)
+
+
+
+  // Test 7: Testing en passant parsing
   test("Parsing en passant works"):
+    // Puts an annoynymous board into scope with a white pawn at e5 and a black pawn at f5.
+    val whitePawn1 = Pawn(White)
+    val blackPawn1 = Pawn(Black)
+    blackPawn1.moveCount = 1 // A piece being caught en passant would need to have just moved
+    given epBoard1: Board = board.putPieceAt(whitePawn1, Position('e', 5)).putPieceAt(blackPawn1, Position('f', 5))
+
     // Test white en passant move
-    val enPassantWhiteOpt = MoveParser.parse("e5xf6e.p.", White)
+    val enPassantWhiteOpt = MoveParser.parse("e5xf6e.p.", White)(using epBoard1)
     assert(enPassantWhiteOpt.isDefined)
     val enPassantWhite = enPassantWhiteOpt.get
     assertEquals(enPassantWhite.start, Position('e', 5))
@@ -98,8 +162,14 @@ class ChessTests extends FunSuite:
     assert(enPassantWhite.isCapture)
     assert(enPassantWhite.isEnPassant)
 
+    // Put a black pawn on the board 
+    val blackPawn2 = Pawn(Black)
+    val whitePawn2 = Pawn(White)
+    whitePawn2.moveCount = 1
+    given epBoard2: Board = board.putPieceAt(blackPawn2, Position('a', 4)).putPieceAt(whitePawn2, Position('b', 4))
+
     // Test black en passant move
-    val enPassantBlackOpt = MoveParser.parse("a4xb3e.p.", Black)
+    val enPassantBlackOpt = MoveParser.parse("a4xb3e.p.", Black)(using epBoard2)
     assert(enPassantBlackOpt.isDefined)
     val enPassantBlack = enPassantBlackOpt.get
     assertEquals(enPassantBlack.start, Position('a', 4))
@@ -107,9 +177,31 @@ class ChessTests extends FunSuite:
     assert(enPassantBlack.isCapture)
     assert(enPassantBlack.isEnPassant)
 
+    val whitePawn3 = Pawn(White)    
+    given epBoard3: Board = board.putPieceAt(whitePawn3, Position('d', 5))
+
+    // Testing a mismatch piece input
+    val invalidMoveOpt1 = MoveParser.parse("Rd5xc6e.p.", White)(using epBoard3)
+    assert(!invalidMoveOpt1.isDefined)
+
+    // Testing no piece at Move.start
+    val invalidMoveOpt2 = MoveParser.parse("b5xc6e.p.", White)(using epBoard3)
+    assert(!invalidMoveOpt2.isDefined)
+
+    // Testing invalid input
+    val invalidMoveOpt3 = MoveParser.parse("Capture Black's pawn at c5 en passant with the White pawn at d5", White)(using epBoard3)
+    assert(!invalidMoveOpt3.isDefined)
+
+
+
+  // Test 8: Parsing promotion moves
   test("Parsing promotions works"):
-    // Test no promotion
-    val noPromotionOpt = MoveParser.parse("e7-e8", White)
+    val promotionPawnWhite = Pawn(White)
+    val promotionPawnBlack = Pawn(Black)
+
+    // Test no promotion - should still parse just fine, even if it doesn't follow logic
+    given promotionBoard1: Board = board.putPieceAt(promotionPawnWhite, Position('e', 7))
+    val noPromotionOpt = MoveParser.parse("e7-e8", White)(using promotionBoard1)
     assert(noPromotionOpt.isDefined)
     val noPromotion = noPromotionOpt.get
     assertEquals(noPromotion.start, Position('e', 7))
@@ -117,101 +209,242 @@ class ChessTests extends FunSuite:
     assert(noPromotion.promotion.isEmpty)
 
     // Test white promotion to queen
-    val whitePromotionQueenOpt = MoveParser.parse("a7-a8Q", White)
+    given promotionBoard2: Board = board.putPieceAt(promotionPawnWhite, Position('a', 7))
+    val whitePromotionQueenOpt = MoveParser.parse("a7xb8Q", White)(using promotionBoard2)
     assert(whitePromotionQueenOpt.isDefined)
     val whitePromotionQueen = whitePromotionQueenOpt.get
     assertEquals(whitePromotionQueen.start, Position('a', 7))
-    assertEquals(whitePromotionQueen.end, Position('a', 8))
+    assertEquals(whitePromotionQueen.end, Position('b', 8))
     assert(whitePromotionQueen.promotion.contains('Q'))
 
     // Test black promotion to knight
-    val blackPromotionKnightOpt = MoveParser.parse("h2-h1N", Black)
+    given promotionBoard3: Board = board.putPieceAt(promotionPawnBlack, Position('h', 2))
+    val blackPromotionKnightOpt = MoveParser.parse("h2-h1N", Black)(using promotionBoard3)
     assert(blackPromotionKnightOpt.isDefined)
     val blackPromotionKnight = blackPromotionKnightOpt.get
     assertEquals(blackPromotionKnight.start, Position('h', 2))
     assertEquals(blackPromotionKnight.end, Position('h', 1))
     assert(blackPromotionKnight.promotion.contains('N'))
 
-  // Pawn Movement Tests
+
+
+
+  /////////////////////////////////////
+  // PAWN MOVEMENT TESTS
+  /////////////////////////////////////
+  // Test 9: Pawn first-turn move
   test("Pawns may move one or two spaces forward from their starting spaces."):
-    val board = Board(false)
+    // Test white pawn first move
+    val whitePawnOpt = board.getPieceAt(Position('e', 2))
+    assert(whitePawnOpt.isDefined)
+    assert(whitePawnOpt.get.isInstanceOf[Pawn])
 
-    val whitePawn = board.getPieceAt(Position('e', 2)).get
-    assert(!whitePawn.asInstanceOf[Pawn].hasMoved)
-    assert(whitePawn.isValidMove(Move(Position('e', 2), Position('e', 3), White, isCapture = false), board))
-    assert(whitePawn.isValidMove(Move(Position('e', 2), Position('e', 4), White, isCapture = false), board))
+    val whitePawn = whitePawnOpt.get.asInstanceOf[Pawn]
+    assert(whitePawn.moveCount == 0)
 
-    val blackPawn = board.getPieceAt(Position('e', 7)).get
-    assert(!blackPawn.asInstanceOf[Pawn].hasMoved)
-    assert(blackPawn.isValidMove(Move(Position('e', 7), Position('e', 6), Black, isCapture = false), board))
-    assert(whitePawn.isValidMove(Move(Position('e', 7), Position('e', 5), Black, isCapture = false), board))
+    val whitePawnMove1 = Move(Position('e', 2), Position('e', 3), White, isCapture = false)
+    assert(whitePawn.isValidMove(whitePawnMove1, board),
+           "Pawns may move one space forward from their starting position.")
 
+    val whitePawnMove2 = Move(Position('e', 2), Position('e', 4), White, isCapture = false)
+    assert(whitePawn.isValidMove(whitePawnMove2, board),
+           "Pawns may move two spaces forward from their starting position.")
+
+    val whitePawnMove3 = Move(Position('e', 2), Position('e', 5), White, isCapture = false)
+    assert(!whitePawn.isValidMove(whitePawnMove3, board),
+           "Pawns may not move more than two spaces forward from their starting position.")
+    
+    // Test black pawn first move
+    val blackPawnOpt = board.getPieceAt(Position('e', 7))
+    assert(blackPawnOpt.isDefined)
+    assert(blackPawnOpt.get.isInstanceOf[Pawn])
+
+    val blackPawn = blackPawnOpt.get.asInstanceOf[Pawn]
+    assert(blackPawn.moveCount == 0)
+
+    val blackPawnMove1 = Move(Position('e', 7), Position('e', 6), Black, isCapture = false)
+    assert(blackPawn.isValidMove(blackPawnMove1, board),
+           "Pawns may move one space forward from their starting position.")
+
+    val blackPawnMove2 = Move(Position('e', 7), Position('e', 5), Black, isCapture = false)
+    assert(whitePawn.isValidMove(blackPawnMove2, board),
+           "Pawns may move two spaces forward from their starting position.")
+
+    val blackPawnMove3 = Move(Position('e', 7), Position('e', 4), Black, isCapture = false)    
+    assert(!whitePawn.isValidMove(blackPawnMove3, board),
+           "Pawns may not move more than two spaces forward from their starting position.")
+
+
+
+  // Test 10: Pawn movement after first move
   test("Pawns may only move one space foward after they have made a move."):
-    ???
+    // Create a board where each player has moved one pawn
+    val whitePawnTurn1 = Move(Position('a', 2), Position('a', 3), White, isCapture = false)
+    val blackPawnTurn1 = Move(Position('g', 7), Position('g', 5), Black, isCapture = false)
 
+    var newBoard: Board = board
+    newBoard.makeMove(whitePawnTurn1) match
+      case Left(b) => newBoard = b
+      case Right(ex) => newBoard
+    newBoard.makeMove(blackPawnTurn1) match
+      case Left(b) => newBoard = b
+      case Right(value) => newBoard
+
+    // Test White pawn moving after it's moved at least once
+    val whitePawnOpt = newBoard.getPieceAt(Position('a', 3))
+    assert(whitePawnOpt.isDefined)
+    assert(whitePawnOpt.get.isInstanceOf[Pawn])
+
+    val whitePawn = whitePawnOpt.get.asInstanceOf[Pawn]
+    assert(whitePawn.moveCount == 1)
+
+    val whitePawnTurn2_1 = Move(Position('a', 3), Position('a', 4), White, isCapture = false)
+    assert(whitePawn.isValidMove(whitePawnTurn2_1, newBoard),
+           "Pawns may move one space forward after they've moved from their starting position.")
+
+    val whitePawnTurn2_2 = Move(Position('a', 3), Position('a', 5), White, isCapture = false)
+    assert(!whitePawn.isValidMove(whitePawnTurn2_2, newBoard),
+           "Pawns may not move more than one space after they're already moved once.")
+
+    // Test Black pawn moving after it's moved at least once
+    val blackPawnOpt = newBoard.getPieceAt(Position('g', 5))
+    assert(blackPawnOpt.isDefined)
+    assert(blackPawnOpt.get.isInstanceOf[Pawn])
+
+    val blackPawn = blackPawnOpt.get.asInstanceOf[Pawn]
+    assert(blackPawn.moveCount == 1)
+
+    val blackPawnTurn2_1 = Move(Position('g', 5), Position('g', 4), Black, isCapture = false)
+    assert(blackPawn.isValidMove(blackPawnTurn2_1, newBoard),
+           "Pawns may move one space forward after they've moved from their starting position.")
+
+    val blackPawnTurn2_2 = Move(Position('g', 5), Position('g', 3), Black, isCapture = false)
+    assert(!blackPawn.isValidMove(blackPawnTurn2_2, newBoard),
+           "Pawns may not move more than one space after they're already moved once.")
+
+
+
+  // Test 11: Pawns capturing diagonally  
   test("Pawns may capture diagonally."):
-    ???
+    // Pieces to be captured
+    val captureWhitePiece = Bishop(White)
+    val captureBlackPiece = Rook(Black)
 
+    // Put a board in scope
+    given captureBoard: Board = board.putPieceAt(captureWhitePiece, Position('b', 6)).putPieceAt(captureBlackPiece, Position('g', 3))
+
+    // Test white pawn capturing Rook@g3
+    val whitePawnOpt1 = captureBoard.getPieceAt(Position('h', 2))
+    assert(whitePawnOpt1.isDefined)
+    assert(whitePawnOpt1.get.isInstanceOf[Pawn])
+    val whitePawn1 = whitePawnOpt1.get.asInstanceOf[Pawn]
+    val whitePawnCapture1 = Move(Position('h', 2), Position('g', 3), White, isCapture = true)
+
+    val whitePawnOpt2 = captureBoard.getPieceAt(Position('f', 2))
+    assert(whitePawnOpt2.isDefined)
+    assert(whitePawnOpt2.get.isInstanceOf[Pawn])
+    val whitePawn2 = whitePawnOpt2.get.asInstanceOf[Pawn]
+    val whitePawnCapture2 = Move(Position('f', 2), Position('g', 3), White, isCapture = true)
+
+    // Test black pawn capturing Bishop@b6
+    val blackPawnOpt1 = captureBoard.getPieceAt(Position('a', 7))
+    assert(blackPawnOpt1.isDefined)
+    assert(blackPawnOpt1.get.isInstanceOf[Pawn])
+    val blackPawn1 = blackPawnOpt1.get.asInstanceOf[Pawn]
+    val blackPawnCapture1 = Move(Position('a', 7), Position('b', 6), Black, isCapture = true)
+
+    val blackPawnOpt2 = captureBoard.getPieceAt(Position('c', 7))
+    assert(blackPawnOpt2.isDefined)
+    assert(blackPawnOpt2.get.isInstanceOf[Pawn])
+    val blackPawn2 = blackPawnOpt2.get.asInstanceOf[Pawn]
+    val blackPawnCapture2 = Move(Position('c', 7), Position('b', 6), Black, isCapture = true)
+
+    assert(whitePawn1.isValidMove(whitePawnCapture1, captureBoard))
+    assert(whitePawn2.isValidMove(whitePawnCapture2, captureBoard))
+    assert(blackPawn1.isValidMove(blackPawnCapture1, captureBoard))
+    assert(blackPawn2.isValidMove(blackPawnCapture2, captureBoard))
+
+
+
+  // Test 12: Pawns ONLY capturing diagonally
   test("Pawns may *only* capture diagonally."):
     ???
+
+
+
+
+
   //////////////////////////////////    
   // Knight Movement Tests
   //////////////////////////////////
+  // Test 13: Knights move in the 'L' shape
   test("Knights move as expected."):
     ???
 
+  // Test 14: Knights aren't blocked by pieces.
   test("Knights can jump over pieces."):
     ???
 
+  // Test 15: Other pieces aren't able to jump over pieces.
   test("*Only* knights can jump over pieces"):
     ???
   
-  //////////////////////////////////////
-  // Additional Movement Tests
-  //////////////////////////////////////
+  /////////////////////////////////////////////////
+  // Additional Movement Tests: Classic
+  /////////////////////////////////////////////////
 
+  // Test 16: Bishop movement
   test("Bishops can move diagonally."):
     ???
 
+  // Test 17: Rook movement
   test("Rooks can move forward/back and left/right"):
     ???
 
+  // Test 18: Queen movement
   test("Queens can move forward/back, left/right, and diagonally."):
     ???
 
+  // Test 19: King movement
   test("Kings may move one space in any direction."):
     ???
 
-  test(
-    "SuperBishops have all the moves of a bishop but can also move one space left or right."
-  ):
+  /////////////////////////////////////////////////
+  // Additional Movement Tests: Chess++
+  /////////////////////////////////////////////////
+  // Test 20: SuperBishop movement
+  test("SuperBishops have all the moves of a bishop but can also move one space left or right."):
     ???
 
-  test(
-    "Creeper kings explode their surroundings when they make their " +
-      "first capture, and then transform into a standard king."
-  ):
+  // Test 21: Creeper King movement
+  test("Creeper kings explode their surroundings when they make their " +
+       "first capture, and then transform into a standard king."):
     ???
 
-  /////////////////////////////
+  
+  /////////////////////////////////////////////////
   // Castling Tests
-  /////////////////////////////
+  /////////////////////////////////////////////////
+  // Test 22: Kingside castling
   test("Kingside castle."):
     ???
 
+  // Test 23: Queenside castling
   test("Queenside castle."):
     ???
 
+  /////////////////////////////////////////////////
+  // END OF GAME TESTS
+  /////////////////////////////////////////////////
+  // Test 24: Need to move out of check if possible
   test("If a player is in check, the only legal moves take them out of check."):
     ???
 
+  // Test 25: Detects checkmates
   test("The game detects checkmates."):
     ???
 
+  // Test 26: Resigning
   test("The game supports resigning."):
     ???
-
-  test("The board is rendered properly."):
-    ???
-
 end ChessTests

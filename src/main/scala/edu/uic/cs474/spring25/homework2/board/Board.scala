@@ -73,8 +73,8 @@ class Board private (
 
           if !currentColorKing.asInstanceOf[King].isInCheck(newBoard) then
             // The move is valid; if the piece is a pawn and it hasn't moved, mark it as having moved.
-            if piece.isInstanceOf[Pawn] && piece.asInstanceOf[Pawn].hasMoved == false then
-              piece.asInstanceOf[Pawn].hasMoved = true
+            if piece.isInstanceOf[Pawn] /* && piece.asInstanceOf[Pawn].hasMoved == false */ then
+              piece.asInstanceOf[Pawn].moveCount += 1
 
             // If a capture move, add the captured piece to currentColor's captureList
             val opponentColor = if move.color == White then Black else White
@@ -102,7 +102,7 @@ class Board private (
   end makeMove
   
   def updateBoard(move: Move, movingPiece: Piece): Board = 
-    var newGrid = grid.withoutPieceAt(move.start) // Going to build iteratively - lots of branches
+    var newGrid = grid.withoutPieceAt(move.start) // Mutable: building iteratively - lots of branches
     // If the move is a capture move, remove the captured piece
     if move.isCapture then 
       newGrid = newGrid.withoutPieceAt(move.end)    
@@ -142,6 +142,16 @@ class Board private (
   // Returns the piece at the given position
   def getPieceAt(position: Position): Option[Piece] =
     grid.getPieceAt(position)
+
+  // Places a piece at a given position; exposes grid.withPieceAt()
+  def putPieceAt(piece: Piece, position: Position): Board = 
+    val newBoard: Board =
+      if grid.getPieceAt(position).isDefined then 
+        new Board(grid.withoutPieceAt(position).withPieceAt(piece, position))
+      else
+        new Board(grid.withPieceAt(piece, position))
+
+    newBoard
   
   /** May be useful if you want to render the board differently depending on
     * whether the game is over or not.

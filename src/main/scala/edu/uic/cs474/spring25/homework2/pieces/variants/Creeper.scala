@@ -17,7 +17,7 @@ package variants
 import board.*
 
 class Creeper private (color: Color) extends King(color):
-  override def symbol: String                                 = ???
+  override val baseSymbol: String = "C"
   override def isValidMove(move: Move, board: Board): Boolean = ???
 
 object Creeper extends HasStartingPosition:

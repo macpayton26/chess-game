@@ -17,6 +17,7 @@ package variants
 import board.*
 
 class ProbabilisticPawn private (color: Color) extends Pawn(color):
+  override val baseSymbol: String = "#"
   override def symbol: String                                 = ???
   override def isValidMove(move: Move, board: Board): Boolean = ???
 

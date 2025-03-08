@@ -24,21 +24,16 @@ import board.*
 import exceptions.InvalidPositionError
 
 class Pawn protected (color: Color) extends Piece(color):
-  var hasMoved = false // Mutable: will need to be changed to true once an instance of Pawn has moved.
-
+  final var moveCount: Int = 0
   override val baseSymbol: String = "p"
-  override def symbol: String = color match
-    /* Note that these may need to be inverted if you are using a dark
-     * background terminal. */
-    case White => s"${whiteBackground}${blackText}$baseSymbol${reset}" //"♙"
-    case Black => baseSymbol //"♟"
 
   //////////////////////////////////////////////////////////////////////
   // isValidMove(): Confirms the move is valid for this piece.
   //////////////////////////////////////////////////////////////////////
   override def isValidMove(move: Move, board: Board): Boolean = 
     if invalidPropertiesCheck(move) then false
-    else if move.promotion.exists(_ => true) then promotionCheck(move, board)
+    else if (move.color == White && move.end.rank == 8) || (move.color == Black && move.end.rank == 1) then // Pawns must be promoted when they reach the other side
+      promotionCheck(move, board)
     else if move.isCapture then captureMove(move, board)
     else standardMove(move, board)
     end if
@@ -67,14 +62,14 @@ class Pawn protected (color: Color) extends Piece(color):
       if move.isCapture then captureMove(move, board)
       else standardMove(move, board)
       end if
-    
+/*     
     val validEnd = 
       move.color match
         case White => move.end.rank == 8
         case Black => move.end.rank == 1
       end match
-
-    validPromotion && validMove && validEnd
+ */
+    validPromotion && validMove //&& validEnd
   end promotionCheck
 
   ////////////////////////////////////////////////////////////////////////////////
@@ -98,7 +93,7 @@ class Pawn protected (color: Color) extends Piece(color):
       case Black => capturedPawnPosition.rank == 4 // a white pawn being captured en passant by a black pawn will be at rank 4
 
     board.getPieceAt(capturedPawnPosition) match
-      case Some(pawn: Pawn) if pawn.color != move.color => 
+      case Some(pawn: Pawn) if pawn.color != move.color && pawn.moveCount == 1 => 
         if !validCapturePosition then false
         else pawnCaptureMoveCheck(move)
         end if
@@ -125,8 +120,8 @@ class Pawn protected (color: Color) extends Piece(color):
   // standardMove(): Confirms the move is a valid standard (non-capture) move for this piece.
   /////////////////////////////////////////////////////////////////////////////////////////////////////
   override def standardMove(move: Move, board: Board): Boolean =
-    if board.getPieceAt(move.end) != None then false
-    else if this.hasMoved then
+    if board.getPieceAt(move.end) != None then false // Maybe should be declared as an attack
+    else if this.moveCount > 0 then
       move.color match
         case White => move.end == move.start.shift(0, 1)
         case Black => move.end == move.start.shift(0, -1)
@@ -159,7 +154,7 @@ class Pawn protected (color: Color) extends Piece(color):
     val moves = for {
       (fileStep, rankStep) <- directions
       //step <- 1 to 2 // Maximum distance a Pawn can move in one direction
-      step <- if this.hasMoved then Seq(1) else (1 to 2)
+      step <- if this.moveCount > 0 then Seq(1) else (1 to 2)
       
       newPosition = try
         if fileStep == 0 then

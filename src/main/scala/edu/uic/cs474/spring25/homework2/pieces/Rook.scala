@@ -25,11 +25,7 @@ import exceptions.InvalidPositionError
 
 final class Rook private (color: Color) extends Piece(color):
   override val baseSymbol: String = "R"
-  override def symbol: String = color match
-    /* Note that these may need to be inverted if you are using a dark
-     * background terminal. */
-    case White => s"${whiteBackground}${blackText}$baseSymbol${reset}" //"♖"
-    case Black => baseSymbol //"♜"
+
   override def isValidMove(move: Move, board: Board): Boolean =
     ////////////////////////////////////////////////
     // Rook.isValidMove() helper functions

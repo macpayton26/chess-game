@@ -17,7 +17,8 @@ package variants
 import board.*
 
 class SuperBishop private (color: Color) extends Bishop(color):
-  override def symbol: String                                 = ???
+  override val baseSymbol: String = "S"
+
   override def isValidMove(move: Move, board: Board): Boolean = ???
 
 object SuperBishop extends HasStartingPosition:

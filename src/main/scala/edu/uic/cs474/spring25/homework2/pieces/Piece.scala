@@ -29,7 +29,10 @@ trait Piece(val color: Color):
   val blackText = "\u001b[30m"
   val reset = "\u001b[0m"
   val baseSymbol: String
-  def symbol: String
+  //def symbol: String
+  def symbol: String = color match
+    case White => s"${whiteBackground}${blackText}$baseSymbol${reset}" //"♙"
+    case Black => baseSymbol //"♟"
 
   /** Checks that a move is valid.
     *

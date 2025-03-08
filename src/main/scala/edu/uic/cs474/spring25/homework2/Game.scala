@@ -73,6 +73,7 @@ object MoveParser:
             None
           case Some(piece) =>
             if (pieceType != board.getPieceAt(start).get.baseSymbol) then
+              // IllegalDeclarationError
               println(s"Invalid piece type declared in move: $pieceType; expecting ${board.getPieceAt(start).get.baseSymbol}")
               None
             else
