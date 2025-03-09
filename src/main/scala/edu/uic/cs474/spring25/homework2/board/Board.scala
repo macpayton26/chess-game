@@ -24,6 +24,9 @@ import exceptions.{ChessException, InvalidMoveError, KingMissingError}
 import util.Show
 import pieces.*
 import GridManager.*
+import edu.uic.cs474.spring25.homework2.pieces.variants.ProbabilisticPawn
+import edu.uic.cs474.spring25.homework2.pieces.variants.SuperBishop
+import edu.uic.cs474.spring25.homework2.pieces.variants.Creeper
 
 // the Board class represents the game state (an 8x8 grid) and implements move execution and rendering
 class Board private (
@@ -59,7 +62,7 @@ class Board private (
               move.color match
                 case White => this.getPieceAt(move.end.shift(0, -1)) match
                   case Some(piece) => piece
-                  case None => throw new InvalidMoveError("Invalid cpature move")
+                  case None => throw new InvalidMoveError("Invalid capture move")
                 case Black => this.getPieceAt(move.end.shift(0, 1)) match
                   case Some(piece) => piece
                   case None => throw new InvalidMoveError("Invalid capture move")
@@ -67,13 +70,14 @@ class Board private (
               None
 
           // Check if the move would put currentColor's king in check
-          val currentColorKing: Piece = newBoard.pieces.find { 
+          val currentColorKing = newBoard.pieces.find { 
             case (_, piece) => piece.isInstanceOf[King] && piece.color == move.color 
-          }.map(_._2).getOrElse(throw KingMissingError(s"${move.color} king is missing"))
+          }.map(_._2).getOrElse(throw KingMissingError(s"${move.color} king is missing"
+          )).asInstanceOf[King]
 
-          if !currentColorKing.asInstanceOf[King].isInCheck(newBoard) then
-            // The move is valid; if the piece is a pawn and it hasn't moved, mark it as having moved.
-            if piece.isInstanceOf[Pawn] /* && piece.asInstanceOf[Pawn].hasMoved == false */ then
+          if !currentColorKing.isInCheck(newBoard) then
+            // The piece is a pawn, increment moveCount by 1
+            if piece.isInstanceOf[Pawn] then
               piece.asInstanceOf[Pawn].moveCount += 1
 
             // If a capture move, add the captured piece to currentColor's captureList
@@ -84,14 +88,26 @@ class Board private (
             // If the move results in a checkmate, set isGameOver to true
             val opponentKing = newBoard.pieces.find { 
               case (_, piece) => piece.isInstanceOf[King] && piece.color == opponentColor 
-            }.map(_._2).getOrElse(throw KingMissingError(s"${opponentColor} king is missing"))
+            }.map(_._2).getOrElse(throw KingMissingError(s"${opponentColor} king is missing")
+            ).asInstanceOf[King]
 
-            if opponentKing.asInstanceOf[King].isInCheckmate(newBoard) then
+            if opponentKing.isInCheckmate(newBoard) then
               println(s"${move.color} wins!")
               newBoard.isGameOver = true
-            else if(opponentKing.asInstanceOf[King].isInCheck(newBoard)) then
+            else if(opponentKing.isInCheck(newBoard)) then
               println(s"${move.color} puts ${opponentColor} in check!")
-            Left(newBoard)
+
+            if piece.isInstanceOf[ProbabilisticPawn] then 
+              val newPiece = piece.asInstanceOf[ProbabilisticPawn].transform()
+              val probPawnBoard = updateBoard(move, newPiece)
+              Left(probPawnBoard)
+            else if piece.isInstanceOf[Creeper] && move.isCapture then
+              piece.asInstanceOf[Creeper].explode(newBoard, move.end)
+              val newPiece = piece.asInstanceOf[Creeper].transform()
+              val creeperBoard = updateBoard(move, newPiece)
+              Left(creeperBoard)
+            else
+              Left(newBoard)
           else
             Right(new InvalidMoveError("The move puts your king in check."))
       case  Some(_) => 
@@ -152,6 +168,17 @@ class Board private (
         new Board(grid.withPieceAt(piece, position))
 
     newBoard
+  end putPieceAt
+
+  // Removes a piece at a given position; exposes grid.withoutPieceAt
+  def removePieceAt(position: Position): Board = 
+    val newBoard: Board = 
+      if grid.getPieceAt(position).isDefined then
+        new Board(grid.withoutPieceAt(position))
+      else
+        this
+
+    newBoard
   
   /** May be useful if you want to render the board differently depending on
     * whether the game is over or not.
@@ -171,7 +198,30 @@ object Board:
   def apply(isVariant: Boolean): Board =
     // Initialize the grid to a starting position.
     val startingGrid: GridManager.Grid =
-      if isVariant then ???
+      if isVariant then 
+        val pieces = List(
+          (ProbabilisticPawn, (color: Color) => ProbabilisticPawn(color)),
+          (Rook, (color: Color) => Rook(color)),
+          (Knight, (color: Color) => Knight(color)),
+          (SuperBishop, (color: Color) => SuperBishop(color)),
+          (Queen, (color: Color) => Queen(color)),
+          (Creeper, (color: Color) => Creeper(color))
+        )
+        val colors = List(White, Black)
+
+        colors.foldLeft(GridManager.Grid()) ( (grid, color) =>
+          pieces.foldLeft(grid) { (currentGrid, pieceTuple) =>
+            val (pieceCompanion, createPiece) = pieceTuple
+            pieceCompanion.getStartingPositions(color) match
+              case positions: Seq[_] if positions.forall(_.isInstanceOf[Position]) =>
+                positions.asInstanceOf[Seq[Position]].foldLeft(currentGrid) { (g, position) =>
+                    g.withPieceAt(createPiece(color), position)
+                }
+              case position: Position =>
+                currentGrid.withPieceAt(createPiece(color), position)
+              case _ => currentGrid // if there's an error, just return the current grid
+          }
+        )
 
       else
         val pieces = List(

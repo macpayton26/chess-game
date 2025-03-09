@@ -23,7 +23,7 @@ package pieces
 import board.*
 import exceptions.InvalidPositionError
 
-final class Rook private (color: Color) extends Piece(color):
+final class Rook private[pieces] (color: Color) extends Piece(color):
   override val baseSymbol: String = "R"
 
   override def isValidMove(move: Move, board: Board): Boolean =

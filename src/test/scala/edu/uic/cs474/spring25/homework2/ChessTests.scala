@@ -69,6 +69,7 @@ class ChessTests extends FunSuite:
   //////////////////////////
   // Implicit board will be used throughout the rest of the tests
   given board: Board = Board(false)
+  given ClassicGame = new ClassicGame
 
   // Test 4: Parsing standard moves
   test("Parsing standard moves works."):
@@ -421,6 +422,7 @@ class ChessTests extends FunSuite:
        "first capture, and then transform into a standard king."):
     ???
 
+  // Need to put Probablistic Pawn tests?
   
   /////////////////////////////////////////////////
   // Castling Tests

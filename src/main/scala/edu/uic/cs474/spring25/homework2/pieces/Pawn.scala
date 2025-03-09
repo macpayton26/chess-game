@@ -106,14 +106,11 @@ class Pawn protected (color: Color) extends Piece(color):
       case Black => -1
     
     // check if pawns are on the edges
-    try
-      move.start.file match
-        case 'a' => move.end == move.start.shift(1, 1 * colorStep)
-        case 'h' => move.end == move.start.shift(-1, 1 * colorStep)
-        case _ => move.end == move.start.shift(-1, 1 * colorStep) ||
-                  move.end == move.start.shift(1, 1 * colorStep)
-    catch
-      case _: InvalidPositionError => false
+    move.start.file match
+      case 'a' => move.end == move.start.shift(1, 1 * colorStep)
+      case 'h' => move.end == move.start.shift(-1, 1 * colorStep)
+      case _ => (move.end == move.start.shift(-1, 1 * colorStep) ||
+                 move.end == move.start.shift(1, 1 * colorStep))
   end pawnCaptureMoveCheck
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -151,12 +148,13 @@ class Pawn protected (color: Color) extends Piece(color):
         case Black => -1         
       end match
 
-    val moves = for {
+    val moves: Seq[Move] = for {
       (fileStep, rankStep) <- directions
       //step <- 1 to 2 // Maximum distance a Pawn can move in one direction
       step <- if this.moveCount > 0 then Seq(1) else (1 to 2)
-      
-      newPosition = try
+    } yield {
+      val newPosition = 
+      try
         if fileStep == 0 then
           Some(position.shift(fileStep, rankStep * colorStep * step))
         else
@@ -164,10 +162,14 @@ class Pawn protected (color: Color) extends Piece(color):
       catch
         case _: InvalidPositionError => None
  
-      if newPosition.isDefined
-      move = Move(position, newPosition.get, color, isCapture = board.getPieceAt(newPosition.get).isDefined)
-      if isValidMove(move, board)
-    } yield move
+      var move: Move = null
+      if newPosition.isDefined then
+        move = Move(position, newPosition.get, color, isCapture = board.getPieceAt(newPosition.get).isDefined)
+
+      if move != null && this.isValidMove(move, board) then
+        move
+      else null
+    }
 
     moves.toSeq
   end legalMoves 

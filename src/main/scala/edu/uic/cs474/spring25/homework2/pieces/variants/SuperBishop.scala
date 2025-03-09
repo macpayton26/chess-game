@@ -19,9 +19,28 @@ import board.*
 class SuperBishop private (color: Color) extends Bishop(color):
   override val baseSymbol: String = "S"
 
-  override def isValidMove(move: Move, board: Board): Boolean = ???
+  override def isValidMove(move: Move, board: Board): Boolean = 
+    val lateralMove = 
+      (move.start.rank == move.end.rank) &&
+      ((move.end.file == move.start.file + 1) || (move.end.file == move.start.file - 1))
+
+    if invalidPropertiesCheck(move) then false
+    else if !bishopMoveCheck(move) && !lateralMove then false
+    else if move.isCapture then captureMove(move, board)
+    else standardMove(move, board)
+  end isValidMove
 
 object SuperBishop extends HasStartingPosition:
   def apply(color: Color): SuperBishop =
     new SuperBishop(color)
-  def getStartingPositions(color: Color): Position | Seq[Position] = ???
+  def getStartingPositions(color: Color): Position | Seq[Position] =
+    color match
+      case White => Seq(
+        Position('c', 1), // queen side
+        Position('f', 1)  // king side
+      )
+      case Black => Seq(
+        Position('c', 8), // queen side
+        Position('f', 8)  // king side
+      )
+end SuperBishop

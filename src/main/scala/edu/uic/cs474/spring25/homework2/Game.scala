@@ -24,7 +24,7 @@ import board.*
 //import pieces.Piece
 
 object MoveParser:
-  val inputPattern = """([KQBNR])?([a-h])([1-8])(-|x)([a-h])([1-8])((?:[QBNR])|(?:e\.p\.))?|0-0|0-0-0""".r
+  val inputPattern = """([KQBNRSC])?([a-h])([1-8])(-|x)([a-h])([1-8])((?:[QBNR])|(?:e\.p\.))?|0-0|0-0-0""".r
   var pieceType: String = ""
 
   /** Parse the input. Return either a move if the parse was successful, or None
@@ -39,7 +39,7 @@ object MoveParser:
     *   - A combinatorial parsing library for Scala (e.g.,
     *     scala-parser-combinators or uparse)
     */
-  def parse(input: String, currentColor: Color)(using board: Board): Option[Move] = 
+  def parse(input: String, currentColor: Color)(using board: Board)(using g: Game): Option[Move] = 
     input match
       case "0-0" =>
         currentColor match
@@ -52,8 +52,9 @@ object MoveParser:
       case inputPattern(piece, startFile, startRank, moveType, endFile, endRank, additional) =>
         // Ensure the move was declared on the correct
         pieceType = piece match
-          case null => "p"
-          case p if "KQBNR".contains(p) => piece
+          case null if g.isInstanceOf[VariantGame] => "#"
+          case null if g.isInstanceOf[ClassicGame] => "p"
+          case p if "KQBNRSC".contains(p) => piece
           case _ => null // throw an exception?
         
         val start = Position(startFile.head, startRank.toInt)
@@ -108,12 +109,11 @@ trait Game:
         println("--------------------")
 
       
+      if lastMove != null then
+        println(s"\nLast move: ${board.getPieceAt(lastMove.end).get.symbol}${lastMove}")
       println(s"\nCurrent turn: $turnNumber | Next to move: ${currentColor}")
-      if lastMove!= null then
-        println(s"Last move: ${board.getPieceAt(lastMove.end).get.symbol}${lastMove}")
-
       println(
-        "\nEnter your move in long algebraic notation (or type 'resign' to quit):"
+        "Enter your move in long algebraic notation (or type 'resign' to quit):"
       )
       val input = scala.io.StdIn.readLine().trim
 
@@ -121,8 +121,7 @@ trait Game:
         println(s"${currentColor} resigns. Game over.")
         sys.exit(0)
 
-      given boardGiven: Board = this.board
-      MoveParser.parse(input, currentColor) match
+      MoveParser.parse(input, currentColor)(using board)(using this) match
         case Some(move) =>
           board.makeMove(move) match
             case Left(b)   => 

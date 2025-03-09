@@ -65,8 +65,12 @@ class King protected (color: Color) extends Piece(color):
       // Confirms the horizontal or vertical movement is declared correctly 
       def nonDiagonalMoveCheck(): Boolean = 
         try
-          (move.start.file == move.end.file && ((move.end == move.start.shift(0, 1)) || (move.end == move.start.shift(0, -1)))) || 
-          (move.start.rank == move.end.rank && ((move.end == move.start.shift(1, 0)) || (move.end == move.start.shift(-1, 0))))
+          (move.start.file == move.end.file && 
+            ((move.end.rank == move.start.rank + 1) || 
+             (move.end.rank == move.start.rank - 1))) || 
+          (move.start.rank == move.end.rank && 
+            ((move.end.file == move.start.file + 1) || 
+             (move.end.file == move.start.file - 1)))
         catch
           case _: InvalidPositionError => false
         end try

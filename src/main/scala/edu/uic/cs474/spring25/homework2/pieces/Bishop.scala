@@ -23,31 +23,25 @@ package pieces
 import board.*
 import exceptions.InvalidPositionError
 
-class Bishop protected (color: Color) extends Piece(color):
+class Bishop protected[pieces] (color: Color) extends Piece(color):
   override val baseSymbol: String = "B"
   
   override def isValidMove(move: Move, board: Board): Boolean = 
-    //////////////////////////////////////////////////
-    // Bishop.isValidMove() helper functions
-    //////////////////////////////////////////////////
-
-    // Confirms move is diagonal
-    def bishopMoveCheck(): Boolean =
-      Math.abs(move.end.file - move.start.file) == Math.abs(move.end.rank - move.start.rank)
-      // InvalidMoveError: "Bishops may only move diagonally."
-    end bishopMoveCheck
-
-    ///////////////////////////////////////////////////////
-    // Bishop.isValidMove() method implementation
-    ///////////////////////////////////////////////////////
-
     if invalidPropertiesCheck(move) then false
-    else if !bishopMoveCheck() then false
+    else if !bishopMoveCheck(move) then false
     else if move.isCapture then captureMove(move, board)
     else standardMove(move, board)
     end if
   end isValidMove
 
+  // Confirms move is diagonal
+  def bishopMoveCheck(move: Move): Boolean =
+    Math.abs(move.end.file - move.start.file) == Math.abs(move.end.rank - move.start.rank)
+    // InvalidMoveError: "Bishops may only move diagonally."
+  end bishopMoveCheck
+
+  
+  
   override def invalidPropertiesCheck(move: Move): Boolean = 
     move.isCastle || move.isEnPassant || move.promotion != None
     // InvalidPropertiesError: "Bishops cannot castle, attack en passant, or be promoted."
