@@ -369,8 +369,17 @@ class ChessTests extends FunSuite:
 
   // Test 12: Pawns ONLY capturing diagonally
   test("Pawns may *only* capture diagonally."):
-    ???
+    val whitePawn = Pawn(White)
+    val blackPawn = Pawn(Black)
 
+    given pawnForwardCaptureBoard: Board = board.putPieceAt(whitePawn, Position('c', 4))
+        .putPieceAt(blackPawn, Position('c', 5))
+
+    val whiteForwardCapture = Move(Position('c', 4), Position('c', 5), White, isCapture = true)
+    val blackForwardCapture = Move(Position('c', 5), Position('c', 4), Black, isCapture = true)
+
+    assert(!whitePawn.isValidMove(whiteForwardCapture, pawnForwardCaptureBoard))
+    assert(!blackPawn.isValidMove(blackForwardCapture, pawnForwardCaptureBoard))
 
 
 
@@ -380,27 +389,211 @@ class ChessTests extends FunSuite:
   //////////////////////////////////
   // Test 13: Knights move in the 'L' shape
   test("Knights move as expected."):
-    ???
+    val whiteKnightOpt: Option[Piece] = board.getPieceAt(Position('g', 1))
+    assert(whiteKnightOpt.isDefined)
+    assert(whiteKnightOpt.get.isInstanceOf[Knight])
+    val whiteKnight: Knight = whiteKnightOpt.get.asInstanceOf[Knight]
+    val whiteKnightVertMove: Move = Move(Position('g', 1), Position('h', 3), White, isCapture = false)
+    val whiteKnightHorMove: Move = Move(Position('h', 3), Position('f', 4), White, isCapture = false)
+    val whiteKnightInvalidMove: Move = Move(Position('f', 4), Position('h', 6), White, isCapture = false)
+
+    val blackKnightOpt: Option[Piece] = board.getPieceAt(Position('b', 8))
+    assert(blackKnightOpt.isDefined)
+    assert(blackKnightOpt.get.isInstanceOf[Knight])
+    val blackKnight: Knight = blackKnightOpt.get.asInstanceOf[Knight]
+    val blackKnightVertMove: Move = Move(Position('b', 8), Position('c', 6), Black, isCapture = false)
+    val blackKnightHorMove: Move = Move(Position('c', 6), Position('e', 5), Black, isCapture = false)
+    val blackKnightInvalidMove: Move = Move(Position('e', 5), Position('a', 5), Black, isCapture = false)
+
+    var knightMoveBoard: Board = board // Mutable: changing after moves
+    assert(whiteKnight.isValidMove(whiteKnightVertMove, knightMoveBoard))
+    assert(blackKnight.isValidMove(blackKnightVertMove, knightMoveBoard))
+
+    // Update board with VertMoves
+    board.makeMove(whiteKnightVertMove) match
+      case Left(b) => knightMoveBoard = b
+      case Right(ex) => knightMoveBoard // do nothing
+    board.makeMove(blackKnightVertMove) match
+      case Left(b) => knightMoveBoard = b
+      case Right(ex) => knightMoveBoard // do nothing
+         
+    assert(whiteKnight.isValidMove(whiteKnightHorMove, knightMoveBoard))
+    assert(blackKnight.isValidMove(blackKnightHorMove, knightMoveBoard))
+
+    assert(!whiteKnight.isValidMove(whiteKnightInvalidMove, knightMoveBoard))
+    assert(!blackKnight.isValidMove(blackKnightInvalidMove, knightMoveBoard))
+
+
 
   // Test 14: Knights aren't blocked by pieces.
   test("Knights can jump over pieces."):
-    ???
+    val knightJumpBoard = board.putPieceAt(Pawn(Black), Position('b', 3))
+
+    // Only testing a white knight: knights of both colors follow the same logic
+
+    // White pieces:
+      // Knight @ b1
+      // Pawn 1 @ b2
+      // Pawn 2 @ b3 (manually placed)
+      // Bishop @ c1
+      // Pawn 3 @ c2
+    // Asserting that all of these pieces are present (or that something is there)
+    // in order to demonstrate that all of the spaces passed over by the knight
+    // to get to its destination are occupied. 
+    val knightOpt: Option[Piece] = knightJumpBoard.getPieceAt(Position('b', 1))
+    assert(knightOpt.isDefined)
+    assert(knightOpt.get.isInstanceOf[Knight])
+    val knight: Knight = knightOpt.get.asInstanceOf[Knight]
+    val knightJumpMove: Move = Move(Position('b', 1), Position('c', 3), White, isCapture = false)
+
+    // Direction of movement: ↑↑→
+    val pawn1Opt: Option[Piece] = knightJumpBoard.getPieceAt(Position('b', 2))
+    assert(pawn1Opt.isDefined)
+    val pawn2Opt: Option[Piece] = knightJumpBoard.getPieceAt(Position('b', 3))
+    assert(pawn2Opt.isDefined)
+
+    // Direction of movement: →↑↑
+    val bishopOpt: Option[Piece] = knightJumpBoard.getPieceAt(Position('c', 1))
+    assert(bishopOpt.isDefined)
+    val pawn3Opt: Option[Piece] = knightJumpBoard.getPieceAt(Position('c', 2))
+    assert (pawn3Opt.isDefined)
+
+    assert(knight.isValidMove(knightJumpMove, knightJumpBoard))
+
+
 
   // Test 15: Other pieces aren't able to jump over pieces.
   test("*Only* knights can jump over pieces"):
-    ???
-  
+    // create board - put a pawn White @ f6
+    val onlyKnightsJumpBoard = board.putPieceAt(Pawn(White), Position('f', 6))
+
+    // pawn - Black @ f7 -> f5
+      // confirm f6 occupied
+    val pawnOpt: Option[Piece] = onlyKnightsJumpBoard.getPieceAt(Position('f', 7))
+    assert(pawnOpt.isDefined)
+    assert(pawnOpt.get.isInstanceOf[Pawn])
+    val pawn: Pawn = pawnOpt.get.asInstanceOf[Pawn]
+    val pawnMove: Move = Move(Position('f', 7), Position('f', 5), pawn.color, isCapture = false)
+
+    val pawnBlockOpt: Option[Piece] = onlyKnightsJumpBoard.getPieceAt(Position('f', 6))
+    assert(pawnBlockOpt.isDefined)
+
+    assert(!pawn.isValidMove(pawnMove, onlyKnightsJumpBoard))
+
+    // rook - Black @ a8 -> a5
+      // confirm a7 occupied
+    val rookOpt: Option[Piece] = onlyKnightsJumpBoard.getPieceAt(Position('a', 8))
+    assert(rookOpt.isDefined)
+    assert(rookOpt.get.isInstanceOf[Rook])
+    val rook: Rook = rookOpt.get.asInstanceOf[Rook]
+    val rookMove: Move = Move(Position('a', 8), Position('a', 5), rook.color, isCapture = false)
+
+    val rookBlockOpt: Option[Piece] = onlyKnightsJumpBoard.getPieceAt(Position('a', 7))
+    assert(rookBlockOpt.isDefined)
+
+    assert(!rook.isValidMove(rookMove, onlyKnightsJumpBoard))
+
+    // bishop - White @ f1 -> c4
+      // confirm e2 occupied
+    val bishopOpt: Option[Piece] = onlyKnightsJumpBoard.getPieceAt(Position('f', 1))
+    assert(bishopOpt.isDefined)
+    assert(bishopOpt.get.isInstanceOf[Bishop])
+    val bishop: Bishop = bishopOpt.get.asInstanceOf[Bishop]
+    val bishopMove: Move = Move(Position('f', 1), Position('c', 4), bishop.color, isCapture = false)
+
+    val bishopBlockOpt: Option[Piece] = onlyKnightsJumpBoard.getPieceAt(Position('e', 2))
+    assert(bishopBlockOpt.isDefined)
+
+    assert(!bishop.isValidMove(bishopMove, onlyKnightsJumpBoard))
+
+    // queen - Black @ d8 -> d4
+      // confirm d7 occupied
+    val queenOpt: Option[Piece] = onlyKnightsJumpBoard.getPieceAt(Position('d', 8))
+    assert(queenOpt.isDefined)
+    assert(queenOpt.get.isInstanceOf[Queen])
+    val queen: Queen = queenOpt.get.asInstanceOf[Queen]
+    val queenMove: Move = Move(Position('d', 8), Position('d', 4), queen.color, isCapture = false)
+
+    val queenBlockOpt: Option[Piece] = onlyKnightsJumpBoard.getPieceAt(Position('d', 7))
+    assert(queenBlockOpt.isDefined)
+
+    assert(!queen.isValidMove(queenMove, onlyKnightsJumpBoard))
+    
+    // king - White @ e1 -> e2
+      // confirm e2 occupied
+    val kingOpt: Option[Piece] = onlyKnightsJumpBoard.getPieceAt(Position('e', 1))
+    assert(kingOpt.isDefined)
+    assert(kingOpt.get.isInstanceOf[King])
+    val king: King = kingOpt.get.asInstanceOf[King]
+    val kingMove: Move = Move(Position('e', 1), Position('e', 2), king.color, isCapture = false)
+
+    val kingBlockOpt: Option[Piece] = onlyKnightsJumpBoard.getPieceAt(Position('e', 2))
+    assert(kingBlockOpt.isDefined)
+
+    assert(!king.isValidMove(kingMove, onlyKnightsJumpBoard))
+
+
+
+
+
   /////////////////////////////////////////////////
   // Additional Movement Tests: Classic
   /////////////////////////////////////////////////
 
   // Test 16: Bishop movement
   test("Bishops can move diagonally."):
-    ???
+    // Create board with Bishop @ d6
+    val bishopMoveBoard = board.putPieceAt(Bishop(Black), Position('d', 6))
+    
+    // get Bishop
+    val bishopOpt: Option[Piece] = bishopMoveBoard.getPieceAt(Position('d', 6))
+    assert(bishopOpt.isDefined)
+    assert(bishopOpt.get.isInstanceOf[Bishop])
+    val bishop: Bishop = bishopOpt.get.asInstanceOf[Bishop]
+
+    // Bishop can move diagonally: d6 -> h2, isCapture = true
+      // confirm that pawn is in right location
+    val pawnOpt: Option[Piece] = bishopMoveBoard.getPieceAt(Position('h', 2))
+    assert(pawnOpt.isDefined)
+
+    val diagonalMove: Move = Move(Position('d', 6), Position('h', 2), bishop.color, isCapture = true)
+    assert(bishop.isValidMove(diagonalMove, bishopMoveBoard))
+
+    // Bishop can ONLY move diagonally: d6 -> d3
+    val nonDiagonalMove: Move = Move(Position('d', 6), Position('d', 3), bishop.color, isCapture = false)
+    assert(!bishop.isValidMove(nonDiagonalMove, bishopMoveBoard))
+
+
 
   // Test 17: Rook movement
   test("Rooks can move forward/back and left/right"):
-    ???
+    // Create board with White root @ e4
+    val rookMoveBoard = board.putPieceAt(Rook(White), Position('e', 4))
+
+    // Get Rook
+    val rookOpt: Option[Piece] = rookMoveBoard.getPieceAt(Position('e', 4))
+    assert(rookOpt.isDefined)
+    assert(rookOpt.get.isInstanceOf[Rook])
+    val rook = rookOpt.get.asInstanceOf[Rook]
+
+    // Rooks can move non-diagonally: e4xe7; e4-e3; e4-a4; e4-h4
+      // Need to confirm e7 is occupied
+    val pawnOpt = rookMoveBoard.getPieceAt(Position('e', 7))
+    assert(pawnOpt.isDefined)
+
+    val moveUp: Move = Move(Position('e', 4), Position('e', 7), rook.color, isCapture = true)
+    val moveDown: Move = Move(Position('e', 4), Position('e', 3), rook.color, isCapture = false)
+    val moveLeft: Move = Move(Position('e', 4), Position('a', 4), rook.color, isCapture = false)
+    val moveRight: Move = Move(Position('e', 4), Position('h', 4), rook.color, isCapture = false)
+
+    assert(rook.isValidMove(moveUp, rookMoveBoard))
+    assert(rook.isValidMove(moveDown, rookMoveBoard))
+    assert(rook.isValidMove(moveLeft, rookMoveBoard))
+    assert(rook.isValidMove(moveRight, rookMoveBoard))
+
+    // Rooks can ONLY move non-diagonally: e4 -> c6
+    val diagonalMove: Move = Move(Position('e', 4), Position('c', 6), rook.color, isCapture = false)
+    assert(!rook.isValidMove(diagonalMove, rookMoveBoard))
 
   // Test 18: Queen movement
   test("Queens can move forward/back, left/right, and diagonally."):
