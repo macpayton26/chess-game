@@ -42,7 +42,7 @@ class Board private (
     *   Exception.
     */
   def makeMove(move: Move): Either[Board, ChessException] =
-    val pieceOpt = getPieceAt(move.start)
+    val pieceOpt = getPieceAt(move.start) // Board.scala: 45
 
     // re: isValidMove exception handling:
     // break isValidMove into a try/catch block
@@ -75,7 +75,8 @@ class Board private (
           }.map(_._2).getOrElse(throw KingMissingError(s"${move.color} king is missing"
           )).asInstanceOf[King]
 
-          if !currentColorKing.isInCheck(newBoard) then
+          if !currentColorKing.isInCheck(newBoard) then 
+            // If the currentColorKing is not in check, then it's a valid move
             // The piece is a pawn, increment moveCount by 1
             if piece.isInstanceOf[Pawn] then
               piece.asInstanceOf[Pawn].moveCount += 1
@@ -91,7 +92,7 @@ class Board private (
             }.map(_._2).getOrElse(throw KingMissingError(s"${opponentColor} king is missing")
             ).asInstanceOf[King]
 
-            if opponentKing.isInCheckmate(newBoard) then
+            if opponentKing.isInCheckmate(newBoard) then // Board.scala: 95
               println(s"${move.color} wins!")
               newBoard.isGameOver = true
             else if(opponentKing.isInCheck(newBoard)) then
@@ -101,11 +102,6 @@ class Board private (
               val newPiece = piece.asInstanceOf[ProbabilisticPawn].transform()
               val probPawnBoard = updateBoard(move, newPiece)
               Left(probPawnBoard)
-            else if piece.isInstanceOf[Creeper] && move.isCapture then
-              piece.asInstanceOf[Creeper].explode(newBoard, move.end)
-              val newPiece = piece.asInstanceOf[Creeper].transform()
-              val creeperBoard = updateBoard(move, newPiece)
-              Left(creeperBoard)
             else
               Left(newBoard)
           else
@@ -120,8 +116,12 @@ class Board private (
   def updateBoard(move: Move, movingPiece: Piece): Board = 
     var newGrid = grid.withoutPieceAt(move.start) // Mutable: building iteratively - lots of branches
     // If the move is a capture move, remove the captured piece
-    if move.isCapture then 
-      newGrid = newGrid.withoutPieceAt(move.end)    
+    if move.isCapture then
+      newGrid = newGrid.withoutPieceAt(move.end)
+    
+    if move.isCapture && movingPiece.isInstanceOf[Creeper] then
+      newGrid = movingPiece.asInstanceOf[Creeper].explode(this, move.end).grid
+      // Putting this check here ensures that exploded pieces aren't considered when seeing if in Check - they'll already be removed
 
     newGrid = newGrid.withPieceAt(movingPiece, move.end)
     // If the move is a pawn promotion, replace the pawn with the promoted piece

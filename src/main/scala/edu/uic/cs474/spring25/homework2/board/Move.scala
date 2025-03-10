@@ -31,7 +31,7 @@ case class Move(
     isCapture: Boolean,
     isCastle: Boolean = false,
     isEnPassant: Boolean = false,
-    promotion: Option[Char] = None
+    var promotion: Option[Char] = None
 ):
 
   def isPathClear(board: Board): Boolean =

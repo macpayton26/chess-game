@@ -18,6 +18,9 @@ import edu.uic.cs474.spring25.homework2.board.{Black, Position, White, Board, Mo
 import edu.uic.cs474.spring25.homework2.exceptions.InvalidPositionError
 import edu.uic.cs474.spring25.homework2.pieces.*
 import munit.FunSuite
+import edu.uic.cs474.spring25.homework2.pieces.variants.SuperBishop
+import edu.uic.cs474.spring25.homework2.pieces.variants.Creeper
+import edu.uic.cs474.spring25.homework2.pieces.variants.ProbabilisticPawn
 
 /** Hint: For many of these tests, it will likely be helpful to define a quick
   * way to set up a board a certain way, in order to test that different moves
@@ -74,7 +77,7 @@ class ChessTests extends FunSuite:
   // Test 4: Parsing standard moves
   test("Parsing standard moves works."):
     // Testing a valid move declaration
-    val moveOpt = MoveParser.parse("e2-e4", White)
+    val moveOpt = MoveParser.parse("e2-e4", White)(using board)
     assert(moveOpt.isDefined, "MoveParser.parse() should return an Option[Move].")
     val move = moveOpt.get
     assertEquals(move.start, Position('e', 2), "Input: 'e2-e4' | .parse should set Move.start = Position('e', 2).")
@@ -82,15 +85,15 @@ class ChessTests extends FunSuite:
     assert(!move.isCapture, "Standard moves should not be capture moves.")
 
     // Testing a mismatch piece input
-    val invalidMoveOpt1 = MoveParser.parse("Bg2-h3", White) // Expecting to find a pawn at g2
+    val invalidMoveOpt1 = MoveParser.parse("Bg2-h3", White)(using board) // Expecting to find a pawn at g2
     assert(!invalidMoveOpt1.isDefined, ".parse should return 'None' when the declared piece doesn't match the piece at Move.start.")
 
     // Testing no piece at Move.start
-    val invalidMoveOpt2 = MoveParser.parse("Nc6-b8", Black) // Nothing currently at c6
+    val invalidMoveOpt2 = MoveParser.parse("Nc6-b8", Black)(using board) // Nothing currently at c6
     assert(!invalidMoveOpt2.isDefined, ".parse should return 'None' when there's no piece at Move.start.")
 
     // Testing invalid input
-    val invalidMoveOpt3 = MoveParser.parse("Move pawn from H2 to H3", White)
+    val invalidMoveOpt3 = MoveParser.parse("Move pawn from H2 to H3", White)(using board)
     assert(!invalidMoveOpt3.isDefined, ".parse should return 'None' when moves are not declared in long algebraic notation.")
 
 
@@ -125,7 +128,7 @@ class ChessTests extends FunSuite:
   // Test 6: Parsing castling moves
   test("Parsing castling works."):
     // Test kingside castling for White
-    val kingsideCastleWhiteOpt = MoveParser.parse("0-0", White)
+    val kingsideCastleWhiteOpt = MoveParser.parse("0-0", White)(using board)
     assert(kingsideCastleWhiteOpt.isDefined)
     val kingsideCastleWhite = kingsideCastleWhiteOpt.get
     assertEquals(kingsideCastleWhite.start, Position('e', 1))
@@ -133,7 +136,7 @@ class ChessTests extends FunSuite:
     assert(kingsideCastleWhite.isCastle)
     
     // Test queenside castling for Black
-    val queensideCastleBlackOpt = MoveParser.parse("0-0-0", Black)
+    val queensideCastleBlackOpt = MoveParser.parse("0-0-0", Black)(using board)
     assert(queensideCastleBlackOpt.isDefined)
     val queensideCastleBlack = queensideCastleBlackOpt.get
     assertEquals(queensideCastleBlack.start, Position('e', 8))
@@ -141,7 +144,7 @@ class ChessTests extends FunSuite:
     assert(queensideCastleBlack.isCastle)
 
     // Test invalid input
-    val castleInvalidInputOpt = MoveParser.parse("Queenside castle white", White)
+    val castleInvalidInputOpt = MoveParser.parse("Queenside castle white", White)(using board)
     assert(!castleInvalidInputOpt.isDefined)
 
 
@@ -595,28 +598,169 @@ class ChessTests extends FunSuite:
     val diagonalMove: Move = Move(Position('e', 4), Position('c', 6), rook.color, isCapture = false)
     assert(!rook.isValidMove(diagonalMove, rookMoveBoard))
 
+
+    
   // Test 18: Queen movement
   test("Queens can move forward/back, left/right, and diagonally."):
-    ???
+    // Create board with Black Queen @ d4
+    val queenMoveBoard: Board = board.putPieceAt(Queen(Black), Position('d', 4))
+
+    // Get Queen
+    val queenOpt: Option[Piece] = queenMoveBoard.getPieceAt(Position('d', 4))
+    assert(queenOpt.isDefined)
+    assert(queenOpt.get.isInstanceOf[Queen])
+    val queen = queenOpt.get.asInstanceOf[Queen]
+
+    // Diagonal move: Qd4xf2
+    val capturePiece1Opt: Option[Piece] = queenMoveBoard.getPieceAt(Position('f', 2))
+    assert(capturePiece1Opt.isDefined)
+    val diagonalMove: Move = Move(Position('d', 4), Position('f', 2), queen.color, isCapture = true)
+    assert(queen.isValidMove(diagonalMove, queenMoveBoard))
+
+    // Up-down move: Qd4xd2
+    val capturePiece2Opt: Option[Piece] = queenMoveBoard.getPieceAt(Position('d', 4))
+    assert(capturePiece2Opt.isDefined)
+    val downMove: Move = Move(Position('d', 4), Position('d', 2), queen.color, isCapture = true)
+    assert(queen.isValidMove(downMove, queenMoveBoard))
+
+    // Left-right move: Qd4-a4
+    val leftMove: Move = Move(Position('d', 4), Position('a', 4), queen.color, isCapture = false)
+    assert(queen.isValidMove(leftMove, queenMoveBoard))
+
+
 
   // Test 19: King movement
   test("Kings may move one space in any direction."):
-    ???
+    // Create board with white king @ c4
+    val kingMoveBoard: Board = board.putPieceAt(King(White), Position('c', 4))
+ 
+    // Get King
+    val kingOpt: Option[Piece] = kingMoveBoard.getPieceAt(Position('c', 4))
+    assert(kingOpt.isDefined)
+    assert(kingOpt.get.isInstanceOf[King])
+    val king: King = kingOpt.get.asInstanceOf[King]
+
+    // up: Kc4-c5
+    val moveUp: Move = Move(Position('c', 4), Position('c', 5), king.color, isCapture = false)
+    // up-right: Kc4-d5
+    val moveUpRight: Move = Move(Position('c', 4), Position('d', 5), king.color, isCapture = false)
+    // right: Kc4-d4
+    val moveRight: Move = Move(Position('c', 4), Position('d', 4), king.color, isCapture = false)
+    // down-right: Kc4-d3
+    val moveDownRight: Move = Move(Position('c', 4), Position('d', 3), king.color, isCapture = false)
+    // down: Kc4-c3
+    val moveDown: Move = Move(Position('c', 4), Position('c', 3), king.color, isCapture = false)
+    // down-left: Kc4-b3
+    val moveDownLeft: Move = Move(Position('c', 4), Position('b', 3), king.color, isCapture = false)
+    // left: Kc4-b4
+    val moveLeft: Move = Move(Position('c', 4), Position('b', 4), king.color, isCapture = false)
+    // up-left: Kc4-b5
+    val moveUpLeft: Move = Move(Position('c', 4), Position('b', 5), king.color, isCapture = false)
+    // invalid: Kc4-e4
+    val invalidMove: Move = Move(Position('c', 4), Position('e', 4), king.color, isCapture = false)
+
+    // assert moves
+    assert(king.isValidMove(moveUp, kingMoveBoard))
+    assert(king.isValidMove(moveUpRight, kingMoveBoard))
+    assert(king.isValidMove(moveRight, kingMoveBoard))
+    assert(king.isValidMove(moveDownRight, kingMoveBoard))
+    assert(king.isValidMove(moveDown, kingMoveBoard))
+    assert(king.isValidMove(moveDownLeft, kingMoveBoard))
+    assert(king.isValidMove(moveLeft, kingMoveBoard))
+    assert(king.isValidMove(moveUpLeft, kingMoveBoard))
+    assert(!king.isValidMove(invalidMove, kingMoveBoard))
+
+
+
+
 
   /////////////////////////////////////////////////
   // Additional Movement Tests: Chess++
   /////////////////////////////////////////////////
+  given variantBoard: Board = Board(true)
+
   // Test 20: SuperBishop movement
   test("SuperBishops have all the moves of a bishop but can also move one space left or right."):
-    ???
+    // Create board with Bishop @ d6
+    val superBishBoard = variantBoard.putPieceAt(SuperBishop(Black), Position('d', 6))
+    
+    // get SuperBishop
+    val superBishOpt: Option[Piece] = superBishBoard.getPieceAt(Position('d', 6))
+    assert(superBishOpt.isDefined)
+    assert(superBishOpt.get.isInstanceOf[SuperBishop])
+    val superBish: SuperBishop = superBishOpt.get.asInstanceOf[SuperBishop]
+
+    // SuperBishops can move diagonally: d6 -> h2, isCapture = true
+      // confirm that pawn is in right location
+    val pawnOpt: Option[Piece] = superBishBoard.getPieceAt(Position('h', 2))
+    assert(pawnOpt.isDefined)
+
+    val diagonalMove: Move = Move(Position('d', 6), Position('h', 2), superBish.color, isCapture = true)
+    assert(superBish.isValidMove(diagonalMove, superBishBoard))
+
+    // SuperBishop can move one space laterally - Sd6-c6
+    val lateralMove: Move = Move(Position('d', 6), Position('c', 6), superBish.color, isCapture = false)
+    assert(superBish.isValidMove(lateralMove, superBishBoard))
+
+    // SuperBishop can't move more than one space laterally
+    val nonDiagonalMove: Move = Move(Position('d', 6), Position('f', 6), superBish.color, isCapture = false)
+    assert(!superBish.isValidMove(nonDiagonalMove, superBishBoard))
+
+
 
   // Test 21: Creeper King movement
   test("Creeper kings explode their surroundings when they make their " +
        "first capture, and then transform into a standard king."):
-    ???
+    // Create board - var
+      // Black C: d5 -> e5
+    var creeperBoard: Board = variantBoard.putPieceAt(Creeper(Black), Position('d', 5))
+      // White S: d6
+    creeperBoard = creeperBoard.putPieceAt(SuperBishop(White), Position('d', 6))
+      // White R: e6
+    creeperBoard = creeperBoard.putPieceAt(Rook(White), Position('e', 6))
+      // White Q: f6
+    creeperBoard = creeperBoard.putPieceAt(Queen(White), Position('f', 6))
+      // Black S: f5 - to confirm that pieces of same color are NOT exploded
+    creeperBoard = creeperBoard.putPieceAt(SuperBishop(Black), Position('f', 5))
+      // White #: f4 
+    creeperBoard = creeperBoard.putPieceAt(ProbabilisticPawn(White), Position('f', 4))
+      // White R: e4
+    creeperBoard = creeperBoard.putPieceAt(Rook(White), Position('e', 4))
+      // White B: d4
+    creeperBoard = creeperBoard.putPieceAt(Bishop(White), Position('d', 4))
+      // White #: e5 - will be captured
+    creeperBoard = creeperBoard.putPieceAt(ProbabilisticPawn(White), Position('e', 5))
 
-  // Need to put Probablistic Pawn tests?
-  
+    // Get Creeper @ d5
+    val creeperOpt: Option[Piece] = creeperBoard.getPieceAt(Position('d', 5))
+    assert(creeperOpt.isDefined && creeperOpt.get.isInstanceOf[Creeper], "The piece at d5 should be a Creeper.")
+    val creeper: Creeper = creeperOpt.get.asInstanceOf[Creeper]
+
+    // move: Cd5xe5
+    val creeperMove: Move = Move(Position('d', 5), Position('e', 5), creeper.color, isCapture = true)
+    assert(creeperMove != null, "creeperMove is null!")
+    // board = board.makeMove
+    assert(creeper.isValidMove(creeperMove, creeperBoard))
+    creeperBoard.makeMove(creeperMove) match // ChessTests.scala:743
+      case Left(b) => creeperBoard = b
+      case Right(ex) => println(ex.getMessage)
+
+    // confirm C.isInstanceOf(King)
+    assert(creeper.isInstanceOf[King] && !creeper.isInstanceOf[Creeper])
+
+    // confirm spots surrounding move.end are empty
+    assert(!creeperBoard.getPieceAt(Position('d', 6)).isDefined)
+    assert(!creeperBoard.getPieceAt(Position('e', 6)).isDefined)
+    assert(!creeperBoard.getPieceAt(Position('f', 6)).isDefined)
+    assert(creeperBoard.getPieceAt(Position('f', 5)).isDefined) // was occupied by a piece of the same color
+    assert(!creeperBoard.getPieceAt(Position('f', 4)).isDefined)
+    assert(!creeperBoard.getPieceAt(Position('e', 4)).isDefined)
+    assert(!creeperBoard.getPieceAt(Position('d', 4)).isDefined)
+
+    // confirm White.capturedList.includes(S, R, Q, S, #, R, B, #)
+
+  // Test 22: Creeper check by explosion
+
   /////////////////////////////////////////////////
   // Castling Tests
   /////////////////////////////////////////////////

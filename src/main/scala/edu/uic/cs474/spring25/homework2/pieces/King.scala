@@ -22,6 +22,7 @@ package pieces
 
 import board.*
 import exceptions.{KingMissingError, InvalidPositionError}
+import variants.Creeper
 
 class King protected (color: Color) extends Piece(color):
   override val baseSymbol: String = "K"
@@ -153,13 +154,24 @@ class King protected (color: Color) extends Piece(color):
   ////////////////////////////////////////////////
 
   // Is the King in check?
-  final def isInCheck(board: Board): Boolean =
+  def isInCheck(board: Board): Boolean =
     val kingPosition = board.pieces.find { case (_, piece) => piece == this }.map(_._1).getOrElse(
       throw new KingMissingError(s"${this.color} King is missing")
     )
 
+    val creeperPosition: Option[Position] = board.pieces.find { case(_, piece ) => piece.isInstanceOf[Creeper] && piece.color != this.color }.map(_._1)
+
     // Check if any opponent piece can attack the king's position
     board.pieces.exists { 
+      // Indrect check by explosion (Creeper)
+      case (pos, piece) if piece.color == this.color && creeperPosition.isDefined => 
+        val pieceNextToKing = Math.abs(kingPosition.file - pos.file) == 1 || 
+                              Math.abs(kingPosition.rank - pos.rank) == 1
+        val pieceNextToCreeper = Math.abs(creeperPosition.get.file - pos.file) == 1 || 
+                                 Math.abs(creeperPosition.get.rank - pos.rank) == 1
+
+        pieceNextToKing && pieceNextToCreeper // King is in check if a creeper is next to a piece next to it
+      // Regular check
       case (pos, piece) if piece.color != this.color =>
         piece.isValidMove(Move(pos, kingPosition, piece.color, isCapture = true), board)
       case _ => false
@@ -181,12 +193,12 @@ class King protected (color: Color) extends Piece(color):
         false
 
       // Is there another piece of King's color that can block the check or capture the checking piece?
-      else if board.pieces.exists { case (pieceLocation, piece) =>
+      else if board.pieces.exists { case (pieceLocation, piece) => // King.scala:196
           if piece.color == this.color then
             val pieceMoves = piece.legalMoves(pieceLocation, board)
 
-            pieceMoves.exists {move =>
-              val newBoard = board.makeMove(move).left.getOrElse(board)
+            pieceMoves.exists {move => // King.scala:200
+              val newBoard = board.makeMove(move).left.getOrElse(board) // King.scala:201
               !this.isInCheck(newBoard)
             }
           else false

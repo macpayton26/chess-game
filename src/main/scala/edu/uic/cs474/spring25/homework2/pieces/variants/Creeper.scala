@@ -15,7 +15,7 @@ package pieces
 package variants
 
 import board.*
-import edu.uic.cs474.spring25.homework2.exceptions.InvalidPositionError
+import edu.uic.cs474.spring25.homework2.exceptions.{InvalidPositionError}
 
 class Creeper private (color: Color) extends King(color):
   override val baseSymbol: String = "C"
@@ -23,6 +23,10 @@ class Creeper private (color: Color) extends King(color):
   override def isValidMove(move: Move, board: Board): Boolean = 
     // Moves the same as a regular King
     super.isValidMove(move, board)
+
+  /////////////////////////////////////////////////
+  // EXPLODE THEN TRANSFORM
+  /////////////////////////////////////////////////
 
   def explode(board: Board, position: Position): Board = 
     val positionsToExplode = 
@@ -39,13 +43,17 @@ class Creeper private (color: Color) extends King(color):
         else
           None
     
-    positionsToExplode.flatten.foldLeft(board) { (b, pos) =>
-      color.capturedList = color.capturedList :+ b.getPieceAt(pos).asInstanceOf[Piece]
+    var newBoard: Board = positionsToExplode.flatten.foldLeft(board) { (b, pos) =>
+      color.capturedList = color.capturedList :+ b.getPieceAt(pos).get.asInstanceOf[Piece]
       b.removePieceAt(pos)
     }
+
+    newBoard = newBoard.removePieceAt(position).putPieceAt(this.transform(), position)
+
+    newBoard
   end explode
 
-  def transform(): King = new King(color)
+  private def transform(): King = new King(color)
 end Creeper
 
 object Creeper extends HasStartingPosition:

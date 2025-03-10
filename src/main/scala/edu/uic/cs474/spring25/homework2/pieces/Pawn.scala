@@ -55,7 +55,9 @@ class Pawn protected (color: Color) extends Piece(color):
       move.promotion match
         case Some(p) if "QRBN".contains(p) => true
         case Some(_) => false
-        case None => false // No promotion was declared, so it is invalid.
+        case None => 
+          move.promotion = Some('Q')
+          true // No promotion was declared - by default, go to Queen.
       end match
     
     val validMove = 
@@ -107,10 +109,10 @@ class Pawn protected (color: Color) extends Piece(color):
     
     // check if pawns are on the edges
     move.start.file match
-      case 'a' => move.end == move.start.shift(1, 1 * colorStep)
-      case 'h' => move.end == move.start.shift(-1, 1 * colorStep)
-      case _ => (move.end == move.start.shift(-1, 1 * colorStep) ||
-                 move.end == move.start.shift(1, 1 * colorStep))
+      case 'a' =>  move.end == move.start.shift(1, 1 * colorStep)
+      case 'h' =>  move.end == move.start.shift(-1, 1 * colorStep)
+      case _   => (move.end == move.start.shift(-1, 1 * colorStep) ||
+                   move.end == move.start.shift(1, 1 * colorStep))
   end pawnCaptureMoveCheck
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////
