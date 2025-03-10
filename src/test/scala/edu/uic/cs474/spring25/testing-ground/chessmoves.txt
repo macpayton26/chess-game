@@ -1,12 +1,14 @@
 ######################################################
-GAME
+TESTING CREEPER EXPLOSION
 ######################################################
-SOURCE: https://www.chessgames.com/perl/chessgame?gid=2114159
 
    TURN   |   WHITE   |   BLACK
 ----------------------------------
-
-
+     1    |   h2-h3   |   e7-e5
+     2    |   h3-h4   |  Sf8-b4
+     3    |   h4-h5   |  Qd8-g5
+                         Qg5-f5
+                         Qf5-d3 (get in position for explosion)
 
 #######################################################
 QUERRY

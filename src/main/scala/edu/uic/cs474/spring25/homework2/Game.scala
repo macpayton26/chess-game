@@ -88,7 +88,7 @@ object MoveParser:
 end MoveParser
 
 // basic game loop
-trait Game:
+trait Game: // Game.scala: 91 [3]
   var board: Board // Mutable: the board will update every turn.
   var currentColor: Color = White // Mutabe: the color will alternate between White and Black
   var turnNumber: Int = 1 // Mutable: the turn number will increment every turn
@@ -123,7 +123,7 @@ trait Game:
 
       MoveParser.parse(input, currentColor)(using board)(using this) match
         case Some(move) =>
-          board.makeMove(move) match
+          board.makeMove(move) match // Game.scala:126 [2]
             case Left(b)   => 
               lastMove = move
               this.board = b
@@ -145,5 +145,5 @@ end Game
 class ClassicGame extends Game:
   var board: Board = Board(isVariant = false)
 
-class VariantGame extends Game:
+class VariantGame extends Game: // Game.scala: 148 [4]
   var board: Board = Board(isVariant = true)

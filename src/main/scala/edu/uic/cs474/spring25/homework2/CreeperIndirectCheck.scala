@@ -3,7 +3,7 @@ import edu.uic.cs474.spring25.homework2.board.{Move, Position, Board, Black, Whi
 import edu.uic.cs474.spring25.homework2.pieces.{Piece}
 import edu.uic.cs474.spring25.homework2.pieces.variants.{Creeper, ProbabilisticPawn}
 
-@main
+//@main
 def anything(arg: String*): Unit =
     val variantBoard = Board(true)
 

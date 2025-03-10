@@ -166,13 +166,18 @@ class King protected (color: Color) extends Piece(color):
       // Indrect check by explosion (Creeper)
  
       case (pos, piece) if piece.color == this.color && creeperPosition.isDefined => 
-        val pieceNextToKing = Math.abs(kingPosition.file - pos.file) == 1 || 
-                              Math.abs(kingPosition.rank - pos.rank) == 1
-        val pieceNextToCreeper = Math.abs(creeperPosition.get.file - pos.file) == 1 || 
-                                 Math.abs(creeperPosition.get.rank - pos.rank) == 1
+        val pieceNextToKing = Math.abs(kingPosition.file - pos.file) <= 1 && 
+                              Math.abs(kingPosition.rank - pos.rank) <= 1
+        val pieceNextToCreeper = Math.abs(creeperPosition.get.file - pos.file) <= 1 && 
+                                 Math.abs(creeperPosition.get.rank - pos.rank) <= 1
 
         pieceNextToKing && pieceNextToCreeper // King is in check if a creeper is next to a piece next to it
-        
+      
+      // case if piece.color != this.color && this.isInstanceOf[Creeper] && isCapture
+        // If the move is a capture, it's this piece that's moving, this piece is creeper, and piece.color != this.color
+          // If it's next to creeper at move.end, it will be sploded
+          // else, resulting king could be in check
+        // Creeper isn't in check if it's capture
       // Regular check
       case (pos, piece) if piece.color != this.color =>
         piece.isValidMove(Move(pos, kingPosition, piece.color, isCapture = true), board)
