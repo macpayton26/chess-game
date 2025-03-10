@@ -102,6 +102,10 @@ class Board private (
               val newPiece = piece.asInstanceOf[ProbabilisticPawn].transform()
               val probPawnBoard = updateBoard(move, newPiece)
               Left(probPawnBoard)
+            else if piece.isInstanceOf[Creeper] && move.isCapture then
+              val creeperToKing = piece.asInstanceOf[Creeper].transform()
+              val creeperToKingBoard = updateBoard(move, creeperToKing)
+              Left(creeperToKingBoard)
             else
               Left(newBoard)
           else

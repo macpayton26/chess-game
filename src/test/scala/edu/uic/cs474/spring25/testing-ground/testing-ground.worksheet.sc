@@ -26,3 +26,6 @@ if creeper.isValidMove(creeperMove, creeperBoard) then
     creeperBoard.makeMove(creeperMove) match // ChessTests.scala:743
         case Left(b) => creeperBoard = b
         case Right(ex) => println(ex.getMessage)
+
+creeper
+creeperBoard.getPieceAt(Position('e', 5)).get

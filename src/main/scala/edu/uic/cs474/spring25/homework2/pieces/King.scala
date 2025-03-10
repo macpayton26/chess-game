@@ -159,11 +159,12 @@ class King protected (color: Color) extends Piece(color):
       throw new KingMissingError(s"${this.color} King is missing")
     )
 
-    val creeperPosition: Option[Position] = board.pieces.find { case(_, piece ) => piece.isInstanceOf[Creeper] && piece.color != this.color }.map(_._1)
+    //val creeperPosition: Option[Position] = board.pieces.find { case(_, piece ) => piece.isInstanceOf[Creeper] && piece.color != this.color }.map(_._1)
 
     // Check if any opponent piece can attack the king's position
     board.pieces.exists { 
       // Indrect check by explosion (Creeper)
+/* 
       case (pos, piece) if piece.color == this.color && creeperPosition.isDefined => 
         val pieceNextToKing = Math.abs(kingPosition.file - pos.file) == 1 || 
                               Math.abs(kingPosition.rank - pos.rank) == 1
@@ -171,6 +172,7 @@ class King protected (color: Color) extends Piece(color):
                                  Math.abs(creeperPosition.get.rank - pos.rank) == 1
 
         pieceNextToKing && pieceNextToCreeper // King is in check if a creeper is next to a piece next to it
+ */        
       // Regular check
       case (pos, piece) if piece.color != this.color =>
         piece.isValidMove(Move(pos, kingPosition, piece.color, isCapture = true), board)

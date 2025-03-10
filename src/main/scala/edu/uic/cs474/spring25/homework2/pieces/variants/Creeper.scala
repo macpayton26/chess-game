@@ -43,17 +43,17 @@ class Creeper private (color: Color) extends King(color):
         else
           None
     
-    var newBoard: Board = positionsToExplode.flatten.foldLeft(board) { (b, pos) =>
+    /* var newBoard: Board =  */positionsToExplode.flatten.foldLeft(board) { (b, pos) =>
       color.capturedList = color.capturedList :+ b.getPieceAt(pos).get.asInstanceOf[Piece]
       b.removePieceAt(pos)
     }
 
-    newBoard = newBoard.removePieceAt(position).putPieceAt(this.transform(), position)
+    //newBoard = newBoard.removePieceAt(position).putPieceAt(King(color), position)
 
-    newBoard
+    //newBoard
   end explode
 
-  private def transform(): King = new King(color)
+  def transform(): King = new King(color).asInstanceOf[King]
 end Creeper
 
 object Creeper extends HasStartingPosition:

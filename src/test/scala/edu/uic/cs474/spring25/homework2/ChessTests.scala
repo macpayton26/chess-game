@@ -746,6 +746,7 @@ class ChessTests extends FunSuite:
       case Right(ex) => println(ex.getMessage)
 
     // confirm C.isInstanceOf(King)
+    // I'm not changing creeper - I'm taking it off the board and putting a King in its place.
     assert(creeper.isInstanceOf[King] && !creeper.isInstanceOf[Creeper])
 
     // confirm spots surrounding move.end are empty
@@ -759,7 +760,7 @@ class ChessTests extends FunSuite:
 
     // confirm White.capturedList.includes(S, R, Q, S, #, R, B, #)
 
-  // Test 22: Creeper check by explosion
+  // Test 21a: Creeper check by explosion
 
   /////////////////////////////////////////////////
   // Castling Tests
