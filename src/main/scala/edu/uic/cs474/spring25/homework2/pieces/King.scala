@@ -22,7 +22,7 @@ package pieces
 
 import board.*
 import exceptions.{KingMissingError, InvalidPositionError}
-//import variants.Creeper
+import variants.Creeper
 
 class King protected (color: Color) extends Piece(color):
   override val baseSymbol: String = "K"
@@ -158,13 +158,13 @@ class King protected (color: Color) extends Piece(color):
     val kingPosition = board.pieces.find { case (_, piece) => piece == this }.map(_._1).getOrElse(
       throw new KingMissingError(s"${this.color} King is missing")
     )
-
-    //val creeperPosition: Option[Position] = board.pieces.find { case(_, piece ) => piece.isInstanceOf[Creeper] && piece.color != this.color }.map(_._1)
+ 
+    val creeperPosition: Option[Position] = board.pieces.find { case(_, piece ) => piece.isInstanceOf[Creeper] && piece.color != this.color }.map(_._1)
 
     // Check if any opponent piece can attack the king's position
     board.pieces.exists { 
       // Indrect check by explosion (Creeper)
-/* 
+ 
       case (pos, piece) if piece.color == this.color && creeperPosition.isDefined => 
         val pieceNextToKing = Math.abs(kingPosition.file - pos.file) == 1 || 
                               Math.abs(kingPosition.rank - pos.rank) == 1
@@ -172,7 +172,7 @@ class King protected (color: Color) extends Piece(color):
                                  Math.abs(creeperPosition.get.rank - pos.rank) == 1
 
         pieceNextToKing && pieceNextToCreeper // King is in check if a creeper is next to a piece next to it
- */        
+        
       // Regular check
       case (pos, piece) if piece.color != this.color =>
         piece.isValidMove(Move(pos, kingPosition, piece.color, isCapture = true), board)
@@ -197,9 +197,11 @@ class King protected (color: Color) extends Piece(color):
       // Is there another piece of King's color that can block the check or capture the checking piece?
       else if board.pieces.exists { case (pieceLocation, piece) => // King.scala:196
           if piece.color == this.color then
+            println(s"$pieceLocation: ${piece.symbol}")
             val pieceMoves = piece.legalMoves(pieceLocation, board)
 
             pieceMoves.exists {move => // King.scala:200
+              println(s"Legal move for ${piece.symbol} at $pieceLocation: $move")
               val newBoard = board.makeMove(move).left.getOrElse(board) // King.scala:201
               !this.isInCheck(newBoard)
             }

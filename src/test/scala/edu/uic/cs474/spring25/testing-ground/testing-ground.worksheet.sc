@@ -1,4 +1,4 @@
-import edu.uic.cs474.spring25.homework2.board.{Move, Position, Board, Black, White}
+/* import edu.uic.cs474.spring25.homework2.board.{Move, Position, Board, Black, White}
 import edu.uic.cs474.spring25.homework2.pieces.{Piece}
 import edu.uic.cs474.spring25.homework2.pieces.variants.{Creeper, ProbabilisticPawn}
 
@@ -21,11 +21,11 @@ creeper.color
 val creeperMove: Move = Move(Position('d', 5), Position('e', 5), creeper.color, isCapture = true)
 creeper.isValidMove(creeperMove, creeperBoard)
 creeper.captureMove(creeperMove, creeperBoard)
-
+ 
 if creeper.isValidMove(creeperMove, creeperBoard) then
     creeperBoard.makeMove(creeperMove) match // ChessTests.scala:743
         case Left(b) => creeperBoard = b
         case Right(ex) => println(ex.getMessage)
 
 creeper
-creeperBoard.getPieceAt(Position('e', 5)).get
+creeperBoard.getPieceAt(Position('e', 5)).get */

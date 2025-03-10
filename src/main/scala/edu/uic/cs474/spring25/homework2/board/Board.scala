@@ -91,7 +91,7 @@ class Board private (
               case (_, piece) => piece.isInstanceOf[King] && piece.color == opponentColor 
             }.map(_._2).getOrElse(throw KingMissingError(s"${opponentColor} king is missing")
             ).asInstanceOf[King]
-
+ 
             if opponentKing.isInCheckmate(newBoard) then // Board.scala: 95
               println(s"${move.color} wins!")
               newBoard.isGameOver = true

@@ -736,7 +736,6 @@ class ChessTests extends FunSuite:
 
     // move: Cd5xe5
     val creeperMove: Move = Move(Position('d', 5), Position('e', 5), creeper.color, isCapture = true)
-    assert(creeperMove != null, "creeperMove is null!")
     // board = board.makeMove
     assert(creeper.isValidMove(creeperMove, creeperBoard))
     creeperBoard.makeMove(creeperMove) match // ChessTests.scala:744

@@ -150,7 +150,7 @@ class Pawn protected (color: Color) extends Piece(color):
         case Black => -1         
       end match
 
-    val moves: Seq[Move] = for {
+    val moves: Seq[Option[Move]] = for {
       (fileStep, rankStep) <- directions
       //step <- 1 to 2 // Maximum distance a Pawn can move in one direction
       step <- if this.moveCount > 0 then Seq(1) else (1 to 2)
@@ -169,11 +169,11 @@ class Pawn protected (color: Color) extends Piece(color):
         move = Move(position, newPosition.get, color, isCapture = board.getPieceAt(newPosition.get).isDefined)
 
       if move != null && this.isValidMove(move, board) then
-        move
-      else null
+        Some(move)
+      else None
     }
 
-    moves.toSeq
+    moves.flatten.toSeq
   end legalMoves 
 
 end Pawn
