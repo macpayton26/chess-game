@@ -18,9 +18,7 @@ import edu.uic.cs474.spring25.homework2.board.{Black, Position, White, Board, Mo
 import edu.uic.cs474.spring25.homework2.exceptions.InvalidPositionError
 import edu.uic.cs474.spring25.homework2.pieces.*
 import munit.FunSuite
-import edu.uic.cs474.spring25.homework2.pieces.variants.SuperBishop
-import edu.uic.cs474.spring25.homework2.pieces.variants.Creeper
-import edu.uic.cs474.spring25.homework2.pieces.variants.ProbabilisticPawn
+import edu.uic.cs474.spring25.homework2.pieces.variants.*
 
 /** Hint: For many of these tests, it will likely be helpful to define a quick
   * way to set up a board a certain way, in order to test that different moves
@@ -747,7 +745,9 @@ class ChessTests extends FunSuite:
 
     // confirm C.isInstanceOf(King)
     // I'm not changing creeper - I'm taking it off the board and putting a King in its place.
-    assert(creeper.isInstanceOf[King] && !creeper.isInstanceOf[Creeper])
+    //assert(creeper.isInstanceOf[King] && !creeper.isInstanceOf[Creeper])
+    val transformedCreeperOpt = creeperBoard.getPieceAt(Position('e', 5))
+    assert(transformedCreeperOpt.isDefined && transformedCreeperOpt.get.isInstanceOf[King] && !transformedCreeperOpt.get.isInstanceOf[Creeper])
 
     // confirm spots surrounding move.end are empty
     assert(!creeperBoard.getPieceAt(Position('d', 6)).isDefined)

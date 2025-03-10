@@ -22,7 +22,7 @@ package pieces
 
 import board.*
 import exceptions.{KingMissingError, InvalidPositionError}
-import variants.Creeper
+//import variants.Creeper
 
 class King protected (color: Color) extends Piece(color):
   override val baseSymbol: String = "K"
