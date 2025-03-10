@@ -741,7 +741,7 @@ class ChessTests extends FunSuite:
     assert(creeperMove != null, "creeperMove is null!")
     // board = board.makeMove
     assert(creeper.isValidMove(creeperMove, creeperBoard))
-    creeperBoard.makeMove(creeperMove) match // ChessTests.scala:743
+    creeperBoard.makeMove(creeperMove) match // ChessTests.scala:744
       case Left(b) => creeperBoard = b
       case Right(ex) => println(ex.getMessage)
 
