@@ -122,8 +122,13 @@ class Board private (
   
   def updateBoard(move: Move, movingPiece: Piece): Board = 
     var newGrid = grid.withoutPieceAt(move.start) // Mutable: building iteratively - lots of branches
+
     // If the move is a capture move, remove the captured piece
-    if move.isCapture then
+    if move.isCapture && move.isEnPassant then
+      move.color match
+        case White => newGrid.withoutPieceAt(move.end.shift(0, -1))
+        case Black => newGrid.withoutPieceAt(move.end.shift(0, 1))
+    else if move.isCapture then
       newGrid = newGrid.withoutPieceAt(move.end)
     
     newGrid = newGrid.withPieceAt(movingPiece, move.end)
