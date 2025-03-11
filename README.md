@@ -1,4 +1,9 @@
 [![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/bc21aOuV)
+
+### YOUTUBE LINK
+https://www.youtube.com/watch?v=0S7H5hBLgYM
+
+
 # Homework 2
 
 Your task for this homework is to implement a command-line Chess game, using the OOP principles we have covered so far.

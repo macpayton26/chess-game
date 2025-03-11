@@ -15,7 +15,7 @@ package edu.uic.cs474.spring25.homework2
 package testing
 
 import edu.uic.cs474.spring25.homework2.board.{Color, Black, White, Position, Board, Move}
-import edu.uic.cs474.spring25.homework2.exceptions.InvalidPositionError
+import edu.uic.cs474.spring25.homework2.exceptions.{InvalidPositionError, InvalidMoveError, ChessException}
 import edu.uic.cs474.spring25.homework2.pieces.*
 import munit.FunSuite
 import edu.uic.cs474.spring25.homework2.pieces.variants.*
@@ -979,10 +979,34 @@ class ChessTests extends FunSuite:
     val whiteKing = whiteKingOpt.get.asInstanceOf[King]
 
     println(s"\nConfirming check: ${whiteKing.isInCheck(checkBoard)}\n" + 
-            s"Confirming NOT in checkmate: ${whiteKing.isInCheckmate(checkBoard)}")
+            s"Confirming NOT in checkmate: ${!whiteKing.isInCheckmate(checkBoard)}")
     assert(whiteKing.isInCheck(checkBoard) && !whiteKing.isInCheckmate(checkBoard))
 
-    // Have confirmed that we're in check - need to confirm that we're in 
+    // Have confirmed that we're in check - need to confirm that we can only move out of check
+    val validMoveBishop: Move = Move(Position('c', 1), Position('d', 2), White, isCapture = true) //Bc1xd2
+    val validMoveQueen: Move = Move(Position('d', 1), Position('d', 2), White, isCapture = true) //Bc1xd2
+    val validMoveKing: Move = Move(Position('e', 1), Position('d', 2), White, isCapture = true) //Bc1xd2
+
+    val bishopOpt = checkBoard.getPieceAt(Position('c', 1))
+    val queenOpt = checkBoard.getPieceAt(Position('d', 1))
+
+    assert(bishopOpt.isDefined && bishopOpt.get.isInstanceOf[Bishop])
+    assert(queenOpt.isDefined && queenOpt.get.isInstanceOf[Queen])
+
+    val bishop = bishopOpt.get.asInstanceOf[Bishop]
+    val queen = queenOpt.get.asInstanceOf[Queen]
+
+    assert(bishop.isValidMove(validMoveBishop, checkBoard))
+    assert(queen.isValidMove(validMoveQueen, checkBoard))
+    assert(whiteKing.isValidMove(validMoveKing, checkBoard))
+
+    val blackQueenOpt: Option[Piece] = checkBoard.getPieceAt(Position('d', 2))
+    // Confirm that an invalid move won't work, because it doesn't get the king out of check
+    println(s"Black Queen at d2?: ${blackQueenOpt.isDefined && blackQueenOpt.get.isInstanceOf[Queen] && blackQueenOpt.get.color == Black}")
+    val invalidMove: Move = Move(Position('e', 1), Position('e', 2), White, isCapture = false) //Ke1-e2
+    println(s"Testing move $invalidMove")
+    println(s"makeMove.(invalidMove) result: ${checkBoard.makeMove(invalidMove)}")
+    assertEquals(checkBoard.makeMove(invalidMove), Right(InvalidMoveError("The move puts your king in check.")))
 
   // Test 26: Detects checkmates
   test("The game detects checkmates."):
