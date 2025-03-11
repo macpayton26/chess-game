@@ -30,7 +30,8 @@ import edu.uic.cs474.spring25.homework2.pieces.variants.Creeper
 
 // the Board class represents the game state (an 8x8 grid) and implements move execution and rendering
 class Board private (
-    private val grid: GridManager.Grid
+    private val grid: GridManager.Grid,
+    val isVariant: Boolean
 ):
 
   /** Tries to execute the given move.
@@ -50,7 +51,13 @@ class Board private (
 
     pieceOpt match
       case Some(piece) if piece.color == move.color && piece.isValidMove(move, this) => 
-          val newBoard = updateBoard(move, piece)
+          val newBoard = 
+            if piece.isInstanceOf[Creeper] && move.isCapture then
+              val creeperToKing = piece.asInstanceOf[Creeper].transform()
+              val explodedBoard = updateBoard(move, creeperToKing)
+              piece.asInstanceOf[Creeper].explode(explodedBoard, move.end)
+            else
+              updateBoard(move, piece)
 
           val capturedPiece = 
             if move.isCapture  && !move.isEnPassant then
@@ -102,10 +109,6 @@ class Board private (
               val newPiece = piece.asInstanceOf[ProbabilisticPawn].transform()
               val probPawnBoard = updateBoard(move, newPiece)
               Left(probPawnBoard)
-            else if piece.isInstanceOf[Creeper] && move.isCapture then
-              val creeperToKing = piece.asInstanceOf[Creeper].transform()
-              val creeperToKingBoard = updateBoard(move, creeperToKing)
-              Left(creeperToKingBoard)
             else
               Left(newBoard)
           else
@@ -123,10 +126,6 @@ class Board private (
     if move.isCapture then
       newGrid = newGrid.withoutPieceAt(move.end)
     
-    if move.isCapture && movingPiece.isInstanceOf[Creeper] then
-      newGrid = movingPiece.asInstanceOf[Creeper].explode(this, move.end).grid
-      // Putting this check here ensures that exploded pieces aren't considered when seeing if in Check - they'll already be removed
-
     newGrid = newGrid.withPieceAt(movingPiece, move.end)
     // If the move is a pawn promotion, replace the pawn with the promoted piece
     if move.promotion.isDefined then
@@ -146,7 +145,7 @@ class Board private (
         case 'c' => // Queenside castling
           newGrid = newGrid.withoutPieceAt(Position('a', move.end.rank)).withPieceAt(Rook(movingPiece.color), Position('d', move.end.rank))
 
-    new Board(newGrid)
+    new Board(newGrid, this.isVariant)
   end updateBoard
 
   // Returns a map of positions on the board and, if there is a piece at that position, the piece.
@@ -167,9 +166,9 @@ class Board private (
   def putPieceAt(piece: Piece, position: Position): Board = 
     val newBoard: Board =
       if grid.getPieceAt(position).isDefined then 
-        new Board(grid.withoutPieceAt(position).withPieceAt(piece, position))
+        new Board(grid.withoutPieceAt(position).withPieceAt(piece, position), this.isVariant)
       else
-        new Board(grid.withPieceAt(piece, position))
+        new Board(grid.withPieceAt(piece, position), this.isVariant)
 
     newBoard
   end putPieceAt
@@ -178,7 +177,7 @@ class Board private (
   def removePieceAt(position: Position): Board = 
     val newBoard: Board = 
       if grid.getPieceAt(position).isDefined then
-        new Board(grid.withoutPieceAt(position))
+        new Board(grid.withoutPieceAt(position), this.isVariant)
       else
         this
 
@@ -251,7 +250,7 @@ object Board:
               case _ => currentGrid // if there's an error, just return the current grid
           }
         )
-    new Board(startingGrid)
+    new Board(startingGrid, isVariant)
   end apply
 
   /* Provides Board rendering (feel free to put the actual board printing logic

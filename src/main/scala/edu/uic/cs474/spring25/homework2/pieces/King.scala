@@ -28,9 +28,9 @@ class King protected (color: Color) extends Piece(color):
   override val baseSymbol: String = "K"
 
   override def isValidMove(move: Move, board: Board): Boolean =
-    ////////////////////////////////////////////////
+    /////////////////////////////////////////////////
     // King.isValidMove() helper functions
-    ////////////////////////////////////////////////
+    /////////////////////////////////////////////////
 
     // Confirms that the King is in the correct place for castling
     def castleMove(): Boolean = 
@@ -155,7 +155,7 @@ class King protected (color: Color) extends Piece(color):
 
   // Is the King in check?
   def isInCheck(board: Board): Boolean =
-    val kingPosition = board.pieces.find { case (_, piece) => piece == this }.map(_._1).getOrElse(
+    val kingPosition = board.pieces.find { case (_, piece) => piece.color == this.color && piece.isInstanceOf[King] }.map(_._1).getOrElse(
       throw new KingMissingError(s"${this.color} King is missing")
     )
  
@@ -164,7 +164,6 @@ class King protected (color: Color) extends Piece(color):
     // Check if any opponent piece can attack the king's position
     board.pieces.exists { 
       // Indrect check by explosion (Creeper)
- 
       case (pos, piece) if piece.color == this.color && creeperPosition.isDefined => 
         val pieceNextToKing = Math.abs(kingPosition.file - pos.file) <= 1 && 
                               Math.abs(kingPosition.rank - pos.rank) <= 1
@@ -173,11 +172,6 @@ class King protected (color: Color) extends Piece(color):
 
         pieceNextToKing && pieceNextToCreeper // King is in check if a creeper is next to a piece next to it
       
-      // case if piece.color != this.color && this.isInstanceOf[Creeper] && isCapture
-        // If the move is a capture, it's this piece that's moving, this piece is creeper, and piece.color != this.color
-          // If it's next to creeper at move.end, it will be sploded
-          // else, resulting king could be in check
-        // Creeper isn't in check if it's capture
       // Regular check
       case (pos, piece) if piece.color != this.color =>
         piece.isValidMove(Move(pos, kingPosition, piece.color, isCapture = true), board)
@@ -190,7 +184,7 @@ class King protected (color: Color) extends Piece(color):
     if !this.isInCheck(board) then false  
     else
       // Check if the king can move to any adjacent square to escape check
-      val kingPosition = board.pieces.find { case (_, piece) => piece == this }.map(_._1).getOrElse(
+      val kingPosition = board.pieces.find { case (_, piece) => piece.color == this.color && piece.isInstanceOf[King] }.map(_._1).getOrElse(
         throw new KingMissingError(s"${this.color} King is missing")
       )
 
@@ -202,11 +196,9 @@ class King protected (color: Color) extends Piece(color):
       // Is there another piece of King's color that can block the check or capture the checking piece?
       else if board.pieces.exists { case (pieceLocation, piece) => // King.scala:196
           if piece.color == this.color then
-            println(s"$pieceLocation: ${piece.symbol}")
             val pieceMoves = piece.legalMoves(pieceLocation, board)
 
             pieceMoves.exists {move => // King.scala:200
-              println(s"Legal move for ${piece.symbol} at $pieceLocation: $move")
               val newBoard = board.makeMove(move).left.getOrElse(board) // King.scala:201
               !this.isInCheck(newBoard)
             }

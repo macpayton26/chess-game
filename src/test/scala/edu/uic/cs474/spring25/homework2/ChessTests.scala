@@ -14,7 +14,7 @@
 package edu.uic.cs474.spring25.homework2
 package testing
 
-import edu.uic.cs474.spring25.homework2.board.{Black, Position, White, Board, Move}
+import edu.uic.cs474.spring25.homework2.board.{Color, Black, White, Position, Board, Move}
 import edu.uic.cs474.spring25.homework2.exceptions.InvalidPositionError
 import edu.uic.cs474.spring25.homework2.pieces.*
 import munit.FunSuite
@@ -60,8 +60,48 @@ class ChessTests extends FunSuite:
 
   // Test 3: The board is rendered properly
   test("The board is rendered properly."):
-    ???
+    // Copied from Piece.scala; I tried to reference them in Strings below,
+    // ex: ${Piece.whiteBackground}, but I was getting an error.
+    val whiteBackground = "\u001b[47m"
+    val blackText = "\u001b[30m"
+    val reset = "\u001b[0m"
 
+    // Make white pieces more readable
+    val p: String = s"${whiteBackground}${blackText}p${reset}"
+    val R: String = s"${whiteBackground}${blackText}R${reset}"
+    val N: String = s"${whiteBackground}${blackText}N${reset}"
+    val B: String = s"${whiteBackground}${blackText}B${reset}"
+    val Q: String = s"${whiteBackground}${blackText}Q${reset}"
+    val K: String = s"${whiteBackground}${blackText}K${reset}"
+    val o: String = s"${whiteBackground}${blackText}#${reset}" // can't use # as a variable name
+    val S: String = s"${whiteBackground}${blackText}S${reset}"
+    val C: String = s"${whiteBackground}${blackText}C${reset}"
+
+    val classicBoard = Board(false)
+    val classicBoardObtained: String = classicBoard.show
+    val classicBoardExpected: String = "   a  b  c  d  e  f  g  h\n" +
+                                       "8 [R][N][B][Q][K][B][N][R]\n" + 
+                                       "7 [p][p][p][p][p][p][p][p]\n" +
+                                       "6 [ ][ ][ ][ ][ ][ ][ ][ ]\n" + 
+                                       "5 [ ][ ][ ][ ][ ][ ][ ][ ]\n" +
+                                       "4 [ ][ ][ ][ ][ ][ ][ ][ ]\n" + 
+                                       "3 [ ][ ][ ][ ][ ][ ][ ][ ]\n" +
+                                      s"2 [$p][$p][$p][$p][$p][$p][$p][$p]\n" + 
+                                      s"1 [$R][$N][$B][$Q][$K][$B][$N][$R]"
+    assertEquals(classicBoardObtained, classicBoardExpected)
+
+    val variantBoard = Board(true)
+    val variantBoardObtained: String = variantBoard.show
+    val variantBoardExpected: String = "   a  b  c  d  e  f  g  h\n" +
+                               "8 [R][N][S][Q][C][S][N][R]\n" + 
+                               "7 [#][#][#][#][#][#][#][#]\n" +
+                               "6 [ ][ ][ ][ ][ ][ ][ ][ ]\n" + 
+                               "5 [ ][ ][ ][ ][ ][ ][ ][ ]\n" +
+                               "4 [ ][ ][ ][ ][ ][ ][ ][ ]\n" + 
+                               "3 [ ][ ][ ][ ][ ][ ][ ][ ]\n" +
+                              s"2 [$o][$o][$o][$o][$o][$o][$o][$o]\n" + 
+                              s"1 [$R][$N][$S][$Q][$C][$S][$N][$R]"
+    assertEquals(variantBoardObtained, variantBoardExpected)
 
 
 
@@ -746,7 +786,10 @@ class ChessTests extends FunSuite:
     // I'm not changing creeper - I'm taking it off the board and putting a King in its place.
     //assert(creeper.isInstanceOf[King] && !creeper.isInstanceOf[Creeper])
     val transformedCreeperOpt = creeperBoard.getPieceAt(Position('e', 5))
-    assert(transformedCreeperOpt.isDefined && transformedCreeperOpt.get.isInstanceOf[King] && !transformedCreeperOpt.get.isInstanceOf[Creeper])
+    assert(transformedCreeperOpt.isDefined && 
+           transformedCreeperOpt.get.isInstanceOf[King] && 
+           !transformedCreeperOpt.get.isInstanceOf[Creeper]
+    )
 
     // confirm spots surrounding move.end are empty
     assert(!creeperBoard.getPieceAt(Position('d', 6)).isDefined)
@@ -758,32 +801,194 @@ class ChessTests extends FunSuite:
     assert(!creeperBoard.getPieceAt(Position('d', 4)).isDefined)
 
     // confirm White.capturedList.includes(S, R, Q, S, #, R, B, #)
+    assert(White.capturedList.exists(_.isInstanceOf[Bishop]))
+    assert(White.capturedList.exists(_.isInstanceOf[ProbabilisticPawn]))
+    assert(White.capturedList.exists(_.isInstanceOf[Queen]))
+    assert(White.capturedList.exists(_.isInstanceOf[Rook]))
+    assert(White.capturedList.exists(_.isInstanceOf[SuperBishop]))
 
-  // Test 21a: Creeper check by explosion
+
+
+  // Test 22: Creeper check by explosion
+  test("If a Creeper could capture a piece next to a King, that other King is in check."): 
+    // Create variant board with White Creeper @ g6
+    val creeperCheckBoard = variantBoard.putPieceAt(Creeper(White), Position('g', 6))
+
+    // Assert Creeper is defined
+    val whiteCreeperOpt = creeperCheckBoard.getPieceAt(Position('g', 6))
+    assert(whiteCreeperOpt.isDefined && whiteCreeperOpt.get.isInstanceOf[Creeper])
+    val whiteCreeper = whiteCreeperOpt.get
+
+    // Assert f7.isDefined
+    val capturePieceOpt = creeperCheckBoard.getPieceAt(Position('f', 7))
+    assert(capturePieceOpt.isDefined)
+
+    // Assert move Cg6xf7 - explosion would capture Black King @ e8
+    val whiteCreeperMove: Move = Move(Position('g', 6), Position('f', 7), White, isCapture = true)
+    assert(whiteCreeper.isValidMove(whiteCreeperMove, creeperCheckBoard))
+
+    // Assert Black King .isInCheck
+    val blackKingOpt = creeperCheckBoard.getPieceAt(Position('e', 8))
+    assert(blackKingOpt.isDefined && blackKingOpt.get.isInstanceOf[Creeper])
+    val blackKing = blackKingOpt.get.asInstanceOf[Creeper]
+    assert(blackKing.isInCheck(creeperCheckBoard))
+
+
+
+
 
   /////////////////////////////////////////////////
   // Castling Tests
   /////////////////////////////////////////////////
-  // Test 22: Kingside castling
+  // Test 23: Kingside castling
   test("Kingside castle."):
-    ???
+    // create board without piece @ f1, g1
+    val kingsideCastlingBoard = Board(false).removePieceAt(Position('f', 1)).removePieceAt(Position('g', 1))
 
-  // Test 23: Queenside castling
+    // confirm King @ e1, Rook @ h1, f1 & g1 empty
+    val kingOpt = kingsideCastlingBoard.getPieceAt(Position('e', 1))
+    assert(kingOpt.isDefined && kingOpt.get.isInstanceOf[King])
+    val king = kingOpt.get.asInstanceOf[King]
+
+    val rookOpt = kingsideCastlingBoard.getPieceAt(Position('h', 1))
+    assert(rookOpt.isDefined && rookOpt.get.isInstanceOf[Rook])
+
+    val bishopOpt = kingsideCastlingBoard.getPieceAt(Position('f', 1))
+    assert(!bishopOpt.isDefined)
+
+    val knightOpt = kingsideCastlingBoard.getPieceAt(Position('g', 1))
+    assert(!knightOpt.isDefined)    
+
+    // make kingside castling move
+    val input: String = "0-0"
+    val kingsideCastlingOpt: Option[Move] = MoveParser.parse(input, White)(using kingsideCastlingBoard)
+    assert(kingsideCastlingOpt.isDefined)
+    val kingsideCastlingMove = kingsideCastlingOpt.get
+
+    // Assert start, end, isCastle
+    assertEquals(kingsideCastlingMove.start, Position('e', 1))
+    assertEquals(kingsideCastlingMove.end, Position('g', 1))
+    assert(kingsideCastlingMove.isCastle)
+
+    // Assert move isValid
+    assert(king.isValidMove(kingsideCastlingMove, kingsideCastlingBoard))
+
+    // Make move, assert pieces are at correct spot
+    val afterKingsideCastle: Board =  kingsideCastlingBoard.makeMove(kingsideCastlingMove) match
+      case Left(b) => b
+      case Right(ex) => 
+        println(ex.getMessage())
+        kingsideCastlingBoard
+
+    val kingAfterMoveOpt = afterKingsideCastle.getPieceAt(Position('g', 1))
+    val rookAfterMoveOpt = afterKingsideCastle.getPieceAt(Position('f', 1))
+
+    assert(kingAfterMoveOpt.isDefined && kingAfterMoveOpt.get.isInstanceOf[King])
+    assert(rookAfterMoveOpt.isDefined && rookAfterMoveOpt.get.isInstanceOf[Rook])
+
+
+
+  // Test 24: Queenside castling
   test("Queenside castle."):
-    ???
+    // Create classic board - empty @ b8, c8, d8
+    val queensideCastleBoard = Board(false).removePieceAt(Position('b', 8)).removePieceAt(Position('c', 8)).removePieceAt(Position('d', 8))
+
+    // assert King @ e8, Rook @ a8
+    val kingOpt = queensideCastleBoard.getPieceAt(Position('e', 8))
+    val rookOpt = queensideCastleBoard.getPieceAt(Position('a', 8))
+
+    assert(kingOpt.isDefined && kingOpt.get.isInstanceOf[King])
+    assert(rookOpt.isDefined && rookOpt.get.isInstanceOf[Rook])
+
+    val king = kingOpt.get.asInstanceOf[King]
+
+    // assert b8, c8, d8 are empty
+    val knightOpt = queensideCastleBoard.getPieceAt(Position('b', 8))
+    val bishopOpt = queensideCastleBoard.getPieceAt(Position('c', 8))
+    val queenOpt = queensideCastleBoard.getPieceAt(Position('d', 8))
+
+    assert(!knightOpt.isDefined)    
+    assert(!bishopOpt.isDefined)
+    assert(!queenOpt.isDefined)
+
+    // make move object
+    val input = "0-0-0"
+    val queeensideCastleOpt: Option[Move] = MoveParser.parse(input, Black)(using queensideCastleBoard)
+    assert(queeensideCastleOpt.isDefined)
+    val queensideCastleMove = queeensideCastleOpt.get
+
+    // assert start, end, isCastle
+    assertEquals(queensideCastleMove.start, Position('e', 8))
+    assertEquals(queensideCastleMove.end, Position('c', 8))
+    assert(queensideCastleMove.isCastle)
+
+    // assert isValidMove
+    assert(king.isValidMove(queensideCastleMove, queensideCastleBoard))
+
+    // call board.makeMove
+    val afterQueensideCastle: Board =  queensideCastleBoard.makeMove(queensideCastleMove) match
+      case Left(b) => b
+      case Right(ex) => 
+        println(ex.getMessage())
+        queensideCastleBoard
+
+    val kingAfterMoveOpt = afterQueensideCastle.getPieceAt(Position('c', 8))
+    val rookAfterMoveOpt = afterQueensideCastle.getPieceAt(Position('d', 8))
+
+    assert(kingAfterMoveOpt.isDefined && kingAfterMoveOpt.get.isInstanceOf[King])
+    assert(rookAfterMoveOpt.isDefined && rookAfterMoveOpt.get.isInstanceOf[Rook])
+
 
   /////////////////////////////////////////////////
   // END OF GAME TESTS
   /////////////////////////////////////////////////
-  // Test 24: Need to move out of check if possible
+  // Test 25: Need to move out of check if possible
   test("If a player is in check, the only legal moves take them out of check."):
-    ???
+    // Create board: classic
+    var checkBoard: Board = Board(false)
+    
+    // Moves:
+      //  Turn  |  White  |  Black
+      //    1   |  e2-e4  |  c7-c6
+      //    2   |  h2-h3  | Qd8-a5
+      //    3   |  h3-h4  | Qa5xd2+
 
-  // Test 25: Detects checkmates
+    val movesToCheck: List[(String, Color)] = List(
+      ("e2-e4", White), ("c7-c6", Black),
+      ("h2-h3", White), ("Qd8-a5", Black),
+      ("h3-h4", White), ("Qa5xd2", Black)
+    )
+
+    println(s"\nBefore moves leading to check:\n${checkBoard.show}\n")
+
+    for {
+      (input, color) <- movesToCheck
+    } do {
+      val move = MoveParser.parse(input, color)(using checkBoard).get
+      checkBoard = checkBoard.makeMove(move) match
+        case Left(b) => b
+        case Right(ex) =>
+          println(ex.getMessage)
+          checkBoard
+    }
+
+    println(s"\nAfter moves leading to check:\n${checkBoard.show}\n")
+
+    val whiteKingOpt = checkBoard.getPieceAt(Position('e', 1))
+    assert(whiteKingOpt.isDefined && whiteKingOpt.get.isInstanceOf[King])
+    val whiteKing = whiteKingOpt.get.asInstanceOf[King]
+
+    println(s"\nConfirming check: ${whiteKing.isInCheck(checkBoard)}\n" + 
+            s"Confirming NOT in checkmate: ${whiteKing.isInCheckmate(checkBoard)}")
+    assert(whiteKing.isInCheck(checkBoard) && !whiteKing.isInCheckmate(checkBoard))
+
+    // Have confirmed that we're in check - need to confirm that we're in 
+
+  // Test 26: Detects checkmates
   test("The game detects checkmates."):
     ???
 
-  // Test 26: Resigning
+  // Test 27: Resigning
   test("The game supports resigning."):
     ???
 end ChessTests

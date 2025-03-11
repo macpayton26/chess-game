@@ -25,32 +25,33 @@ class Creeper private (color: Color) extends King(color):
     super.isValidMove(move, board)
 
   /////////////////////////////////////////////////
-  // EXPLODE THEN TRANSFORM
+  // EXPLODE AND TRANSFORM
   /////////////////////////////////////////////////
 
   def explode(board: Board, position: Position): Board = 
     val positionsToExplode = 
-      for
+      (for
         dx <- -1 to 1
         dy <- -1 to 1
-      yield
-        val newPos = try
-          position.shift(dx, dy)
+
+        newPos = try
+          Some(position.shift(dx, dy))
         catch
-          case ex: InvalidPositionError => position // move on if newPos isn't valid
-        if board.getPieceAt(newPos).exists(_.color != this.color) 
-          then Some(newPos)
-        else
-          None
+          case ex: InvalidPositionError => None
+        
+        if newPos.exists(pos => board.getPieceAt(pos).exists(_.color != this.color))
+      yield
+          newPos).flatten
     
-    /* var newBoard: Board =  */positionsToExplode.flatten.foldLeft(board) { (b, pos) =>
-      color.capturedList = color.capturedList :+ b.getPieceAt(pos).get.asInstanceOf[Piece]
+
+    val explodedBoard: Board = positionsToExplode.foldLeft(board) { (b, pos) =>
+      board.getPieceAt(pos).foreach { piece =>
+        piece.color.capturedList = piece.color.capturedList :+ piece
+      }
       b.removePieceAt(pos)
     }
 
-    //newBoard = newBoard.removePieceAt(position).putPieceAt(King(color), position)
-
-    //newBoard
+    explodedBoard
   end explode
 
   def transform(): King = new King(color).asInstanceOf[King]
