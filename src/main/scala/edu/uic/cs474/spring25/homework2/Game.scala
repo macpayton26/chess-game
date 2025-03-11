@@ -41,6 +41,10 @@ object MoveParser:
     */
   def parse(input: String, currentColor: Color)(using board: Board)(using g: Game): Option[Move] = 
     input match
+      case _ if input.toLowerCase() == "resign" => 
+        println(s"$currentColor resigns.")
+        board.isGameOver = true
+        None
       case "0-0" =>
         currentColor match
           case White => Some(Move(Position('e', 1), Position('g', 1), currentColor, false, true, false, None))
@@ -117,10 +121,6 @@ trait Game: // Game.scala: 91 [3]
       )
       val input = scala.io.StdIn.readLine().trim
 
-      if input.equalsIgnoreCase("resign") then
-        println(s"${currentColor} resigns. Game over.")
-        sys.exit(0)
-
       MoveParser.parse(input, currentColor)(using board)(using this) match
         case Some(move) =>
           board.makeMove(move) match // Game.scala:126 [2]
@@ -133,6 +133,7 @@ trait Game: // Game.scala: 91 [3]
               println(s"Invalid move: ${ex.getMessage}")
               println("Please try again.")
               println("--------------------")
+        case None if input.toLowerCase() == "resign" => ()
         case None => 
           println("Invalid move format. Please try again.")
           println("--------------------")

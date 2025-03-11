@@ -1010,9 +1010,47 @@ class ChessTests extends FunSuite:
 
   // Test 26: Detects checkmates
   test("The game detects checkmates."):
-    ???
+    // Will be making the Fool's Mate
+      //  Turn  |  White  |  Black
+      //    1   |  f2-f3  |  e7-e5
+      //    2   |  g2-g4  | Qd8-h4#
+
+    var checkmateBoard = Board(false)
+
+    val foolsMate: List[(String, Color)] = List(
+      ("f2-f3", White), ("e7-e6", Black),
+      ("g2-g4", White), ("Qd8-h4", Black)
+    )
+
+    println(s"\nBefore moves leading to checkmate:\n${checkmateBoard.show}\n")
+
+    for {
+      (input, color) <- foolsMate
+    } do {
+      val move = MoveParser.parse(input, color)(using checkmateBoard).get
+      checkmateBoard = checkmateBoard.makeMove(move) match
+        case Left(b) => b
+        case Right(ex) =>
+          println(ex.getMessage)
+          checkmateBoard
+    }
+
+    println(s"\nAfter moves leading to check:\n${checkmateBoard.show}\n")
+
+    val kingOpt = checkmateBoard.getPieceAt(Position('e', 1))
+    assert(kingOpt.isDefined && kingOpt.get.isInstanceOf[King])
+    val king = kingOpt.get.asInstanceOf[King]
+
+    assert(king.isInCheckmate(checkmateBoard))
+    assert(checkmateBoard.isGameOver)
 
   // Test 27: Resigning
   test("The game supports resigning."):
-    ???
+    val resignBoard = Board(false)
+
+    val input = "resign"
+    val resignParser = MoveParser.parse(input, White)(using resignBoard)
+
+    assert(!resignParser.isDefined)
+    assert(resignBoard.isGameOver)
 end ChessTests
