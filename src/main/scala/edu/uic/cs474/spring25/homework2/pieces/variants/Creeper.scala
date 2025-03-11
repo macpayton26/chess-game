@@ -45,7 +45,7 @@ class Creeper private (color: Color) extends King(color):
     
 
     val explodedBoard: Board = positionsToExplode.foldLeft(board) { (b, pos) =>
-      board.getPieceAt(pos).foreach { piece =>
+      b.getPieceAt(pos).foreach { piece =>
         piece.color.capturedList = piece.color.capturedList :+ piece
       }
       b.removePieceAt(pos)

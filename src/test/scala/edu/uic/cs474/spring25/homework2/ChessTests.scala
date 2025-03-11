@@ -800,6 +800,7 @@ class ChessTests extends FunSuite:
     assert(!creeperBoard.getPieceAt(Position('e', 4)).isDefined)
     assert(!creeperBoard.getPieceAt(Position('d', 4)).isDefined)
 
+    println(s"Captured white pieces: ${White.capturedList.mkString(", ")}")
     // confirm White.capturedList.includes(S, R, Q, S, #, R, B, #)
     assert(White.capturedList.exists(_.isInstanceOf[Bishop]))
     assert(White.capturedList.exists(_.isInstanceOf[ProbabilisticPawn]))
